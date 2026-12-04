@@ -51,7 +51,7 @@ export function PolicyDialog({ locale, policy, onClose }: PolicyDialogProps) {
             </h2>
             <button
               type="button"
-              className="flex h-11 w-11 shrink-0 items-center justify-center border border-copper/70 text-date transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
+              className="glass-action flex h-11 w-11 shrink-0 items-center justify-center border border-copper/70 text-date transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
               onClick={onClose}
               aria-label={localize(copy.footer.closePolicy, locale)}
             >

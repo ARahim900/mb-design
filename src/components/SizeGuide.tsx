@@ -21,7 +21,7 @@ export function SizeGuideToggle({ locale, open, controls, onToggle }: SizeGuideT
   return (
     <button
       type="button"
-      className="-my-3 inline-flex min-h-11 items-center px-1 text-sm text-date underline decoration-copper underline-offset-4 transition-colors hover:text-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
+      className="glass-action px-3 -my-3 inline-flex min-h-11 items-center px-1 text-sm text-date underline decoration-copper underline-offset-4 transition-colors hover:text-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
       aria-expanded={open}
       aria-controls={controls}
       onClick={onToggle}

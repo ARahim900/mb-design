@@ -21,7 +21,7 @@ export function ConfirmReview({ locale, cart, details, onEditDetails }: ConfirmR
           </h3>
           <button
             type="button"
-            className="-me-2 min-h-11 px-2 text-sm text-date underline decoration-copper underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+            className="glass-action -me-2 min-h-11 px-2 text-sm text-date underline decoration-copper underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
             onClick={onEditDetails}
           >
             {localize(copy.checkout.editDetails, locale)}

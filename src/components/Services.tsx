@@ -55,7 +55,7 @@ export function Services({ locale }: ServicesProps) {
               {note && <p className="mt-1 text-sm leading-6 text-copper-deep">{localize(note, locale)}</p>}
               {link && (
                 <a
-                  className="mt-2 inline-flex min-h-11 items-center border-b border-copper text-sm text-date transition-colors hover:text-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+                  className="glass-action px-4  mt-2 inline-flex min-h-11 items-center border-b border-copper text-sm text-date transition-colors hover:text-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"

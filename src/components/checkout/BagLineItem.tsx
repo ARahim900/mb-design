@@ -46,17 +46,17 @@ export function BagLineItem({ locale, line, onQuantityChange }: BagLineItemProps
           </div>
           <button
             type="button"
-            className="flex h-11 w-11 shrink-0 items-center justify-center text-shade transition-colors hover:text-date focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+            className="glass-action flex h-11 w-11 shrink-0 items-center justify-center text-shade transition-colors hover:text-date focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
             onClick={() => onQuantityChange(line.id, 0)}
             aria-label={`${localize(copy.cart.remove, locale)} ${productName}`}
           >
             <Trash2 aria-hidden="true" size={17} strokeWidth={1.25} />
           </button>
         </div>
-        <div className="mt-4 flex w-fit items-center border border-hair sm:mt-5">
+        <div className="mt-4 flex w-fit items-center gap-1 sm:mt-5">
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+            className="glass-action flex h-11 w-11 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
             onClick={() => onQuantityChange(line.id, line.quantity - 1)}
             aria-label={`${localize(copy.cart.decrease, locale)}: ${productName}`}
           >
@@ -67,7 +67,7 @@ export function BagLineItem({ locale, line, onQuantityChange }: BagLineItemProps
           </span>
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+            className="glass-action flex h-11 w-11 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
             onClick={() => onQuantityChange(line.id, line.quantity + 1)}
             aria-label={`${localize(copy.cart.increase, locale)}: ${productName}`}
           >

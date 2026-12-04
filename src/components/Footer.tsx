@@ -84,11 +84,11 @@ export function Footer({ locale }: FooterProps) {
           {channels.length > 0 && (
             <div className="mt-8">
               <h2 className="text-xs uppercase tracking-editorial text-copper">{localize(copy.footer.contactLabel, locale)}</h2>
-              <ul className="mt-3 flex flex-col">
+              <ul className="mt-3 flex flex-col gap-2">
                 {channels.map((channel) => (
                   <li key={channel.id}>
                     <a
-                      className="footer-link inline-flex items-center gap-3 text-sm text-pearl/82 hover:text-copper"
+                      className="glass-action glass-action--smoke px-4 footer-link inline-flex items-center gap-3 text-sm text-pearl/82 hover:text-copper"
                       href={channel.href}
                       {...(channel.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     >
@@ -104,10 +104,10 @@ export function Footer({ locale }: FooterProps) {
           )}
         </div>
         <nav className="grid grid-cols-1 content-start gap-4 text-sm sm:grid-cols-2" aria-label={localize(copy.footer.navLabel, locale)}>
-          <a className="footer-link text-pearl/82 hover:text-copper" href="#collection">{localize(copy.nav.collection, locale)}</a>
-          <a className="footer-link text-pearl/82 hover:text-copper" href="#craft">{localize(copy.nav.craft, locale)}</a>
-          <a className="footer-link text-pearl/82 hover:text-copper" href="#story">{localize(copy.nav.about, locale)}</a>
-          <a className="footer-link text-pearl/82 hover:text-copper" href="#service">{localize(copy.nav.service, locale)}</a>
+          <a className="glass-action glass-action--smoke px-4 footer-link text-pearl/82 hover:text-copper" href="#collection">{localize(copy.nav.collection, locale)}</a>
+          <a className="glass-action glass-action--smoke px-4 footer-link text-pearl/82 hover:text-copper" href="#craft">{localize(copy.nav.craft, locale)}</a>
+          <a className="glass-action glass-action--smoke px-4 footer-link text-pearl/82 hover:text-copper" href="#story">{localize(copy.nav.about, locale)}</a>
+          <a className="glass-action glass-action--smoke px-4 footer-link text-pearl/82 hover:text-copper" href="#service">{localize(copy.nav.service, locale)}</a>
         </nav>
       </div>
 
@@ -117,7 +117,7 @@ export function Footer({ locale }: FooterProps) {
             <button
               key={policy.id}
               type="button"
-              className="footer-link text-start text-pearl/82 hover:text-copper"
+              className="glass-action glass-action--smoke px-4 footer-link text-start text-pearl/82 hover:text-copper"
               onClick={() => setOpenPolicy(policy)}
             >
               {localize(policy.title, locale)}

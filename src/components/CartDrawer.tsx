@@ -62,7 +62,7 @@ export function CartDrawer({ locale, open, cart, onClose, onQuantityChange, onCl
   const [validated, setValidated] = useState(false);
   const BackArrow = locale === 'ar' ? ArrowRight : ArrowLeft;
   // A bag emptied elsewhere (another tab, the last line removed) cannot stay mid-checkout.
-  const currentStep: CheckoutStep = cart.length === 0 ? 'bag' : step;
+  const currentStep: CheckoutStep = !hasWhatsApp || cart.length === 0 ? 'bag' : step;
 
   useModalScrollLock(open);
   useKeyboardInset(dialogRef, open && currentStep === 'details' && !sent);
@@ -172,7 +172,7 @@ export function CartDrawer({ locale, open, cart, onClose, onQuantityChange, onCl
             {backTarget && (
               <button
                 type="button"
-                className="-ms-2 flex h-11 w-11 shrink-0 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+                className="glass-action -ms-2 flex h-11 w-11 shrink-0 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
                 onClick={() => goTo(backTarget)}
                 aria-label={`${localize(copy.cart.back, locale)}: ${localize(titles[backTarget], locale)}`}
               >
@@ -190,7 +190,7 @@ export function CartDrawer({ locale, open, cart, onClose, onQuantityChange, onCl
           </div>
           <button
             type="button"
-            className="-me-2 flex h-11 w-11 shrink-0 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+            className="glass-action -me-2 flex h-11 w-11 shrink-0 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
             onClick={onClose}
             aria-label={localize(copy.cart.close, locale)}
           >
@@ -198,7 +198,7 @@ export function CartDrawer({ locale, open, cart, onClose, onQuantityChange, onCl
           </button>
         </div>
 
-        {cart.length > 0 && !sent && <CheckoutSteps locale={locale} current={currentStep} />}
+        {hasWhatsApp && cart.length > 0 && !sent && <CheckoutSteps locale={locale} current={currentStep} />}
 
         {sent && (
           <OrderSent
@@ -222,7 +222,7 @@ export function CartDrawer({ locale, open, cart, onClose, onQuantityChange, onCl
                   <p className="mt-3 max-w-[17rem] text-sm leading-7 text-shade">{localize(copy.cart.emptyBody, locale)}</p>
                   <button
                     type="button"
-                    className="button-primary mt-8 min-h-12 w-full max-w-[17rem] px-6 py-3 shadow-button short:mt-4"
+                    className="glass-action glass-action--primary button-primary mt-8 min-h-12 w-full max-w-[17rem] px-6 py-3 shadow-button short:mt-4"
                     onClick={handleBrowse}
                   >
                     {localize(copy.collection.all, locale)}
@@ -243,13 +243,17 @@ export function CartDrawer({ locale, open, cart, onClose, onQuantityChange, onCl
                   <span>{localize(copy.cart.total, locale)}</span>
                   <span className="tabular-nums">{formatOmr(totals.subtotal, locale)}</span>
                 </div>
-                <button
-                  type="button"
-                  className="button-primary mt-5 min-h-14 w-full px-6 py-3 shadow-button short:mt-3 short:min-h-12"
-                  onClick={() => goTo('details')}
-                >
-                  {localize(copy.cart.checkout, locale)}
-                </button>
+                {hasWhatsApp ? (
+                  <button
+                    type="button"
+                    className="glass-action glass-action--primary button-primary mt-5 min-h-14 w-full px-6 py-3 shadow-button short:mt-3 short:min-h-12"
+                    onClick={() => goTo('details')}
+                  >
+                    {localize(copy.cart.checkout, locale)}
+                  </button>
+                ) : (
+                  <p className="mt-4 text-sm text-shade">{localize(copy.checkout.unavailable, locale)}</p>
+                )}
               </div>
             )}
           </>
@@ -268,7 +272,7 @@ export function CartDrawer({ locale, open, cart, onClose, onQuantityChange, onCl
               <div aria-hidden="true" className="h-[var(--keyboard-inset,0px)]" />
             </div>
             <div className={footerClass}>
-              <button type="submit" className="button-primary min-h-14 w-full px-6 py-3 shadow-button short:min-h-12">
+              <button type="submit" className="glass-action glass-action--primary button-primary min-h-14 w-full px-6 py-3 shadow-button short:min-h-12">
                 {localize(copy.checkout.review, locale)}
               </button>
             </div>

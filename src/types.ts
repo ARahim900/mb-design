@@ -13,8 +13,9 @@ export interface GalleryImage {
 
 export interface LookbookLook {
   readonly id: string;
-  /** Instagram reel shortcode; the card links to the reel. */
+  /** Shortcode of the original Instagram reel. */
   readonly reel: string;
+  readonly videoSrc: string;
   readonly src: string;
   readonly srcSmall: string;
   readonly width: number;

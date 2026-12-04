@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 import { type KeyboardEvent, type RefObject, useCallback, useRef, useState } from 'react';
 import { copy, fillTemplate, localize } from '../data/content';
 import type { GalleryImage, Locale, Product } from '../types';
@@ -16,7 +16,12 @@ interface GallerySlideProps {
 }
 
 const ARROW_CLASS =
-  'absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-copper/70 bg-pearl/95 text-date transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper disabled:pointer-events-none disabled:opacity-0 sm:flex';
+  'glass-action glass-action--smoke absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-copper/70 bg-pearl/95 text-date transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper disabled:pointer-events-none disabled:opacity-0 sm:flex';
+
+const atelierStudies = {
+  joud: { asset: 'joud-cuff', label: { en: 'Inspect cuff', ar: 'تفاصيل الكمّ' }, alt: { en: 'AI study of copper embroidery on a jade cuff', ar: 'تصوّر بالذكاء الاصطناعي لتطريز نحاسي على كمّ بلون اليشم' } },
+  shams: { asset: 'shams-lining', label: { en: 'Reveal lining', ar: 'عرض البطانة' }, alt: { en: 'AI study of a saffron hem opening onto pomegranate lining', ar: 'تصوّر بالذكاء الاصطناعي لطرف عباية بلون الزعفران يكشف بطانة رمّانية' } },
+} as const;
 
 function galleryImages(product: Product): readonly GalleryImage[] {
   if (product.gallery && product.gallery.length > 0) return product.gallery;
@@ -71,7 +76,7 @@ function GallerySlide({ locale, image, index, count }: GallerySlideProps) {
 
   return (
     <div
-      className="relative aspect-[4/5] w-[min(100%,calc(78svh*0.8))] shrink-0 snap-start overflow-hidden short:aspect-auto short:h-full short:w-full lg:aspect-auto lg:h-full lg:w-full"
+      className="relative h-[min(43svh,460px)] w-full shrink-0 snap-start overflow-hidden short:aspect-auto short:h-full short:w-full lg:aspect-auto lg:h-full lg:w-full"
       role={count > 1 ? 'group' : undefined}
       aria-roledescription={count > 1 ? localize(copy.product.gallery.slideRole, locale) : undefined}
       aria-label={count > 1 ? label : undefined}
@@ -81,7 +86,7 @@ function GallerySlide({ locale, image, index, count }: GallerySlideProps) {
       <img
         src={image.src}
         alt={localize(image.alt, locale)}
-        className="absolute inset-0 h-full w-full object-cover short:object-contain lg:object-contain"
+        className="absolute inset-0 h-full w-full object-contain"
         style={{ objectPosition: image.position ?? '50% 40%' }}
         loading={index === 0 ? 'eager' : 'lazy'}
         decoding="async"
@@ -92,6 +97,8 @@ function GallerySlide({ locale, image, index, count }: GallerySlideProps) {
 }
 
 export function ProductGallery({ locale, product }: ProductGalleryProps) {
+  const study = product.id === 'joud' || product.id === 'shams' ? atelierStudies[product.id] : null;
+  const [studyOpen, setStudyOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const images = galleryImages(product);
   const count = images.length;
@@ -126,6 +133,30 @@ export function ProductGallery({ locale, product }: ProductGalleryProps) {
             <GallerySlide key={image.src} locale={locale} image={image} index={index} count={count} />
           ))}
         </div>
+
+        {study && active === 0 && (
+          <>
+            {studyOpen && (
+              <div className="absolute inset-0 overflow-hidden bg-sand">
+                <img className="atelier-study-image h-full w-full object-cover" alt={localize(study.alt, locale)}
+                  src={`/assets/atelier/${study.asset}-480.webp`}
+                  srcSet={`/assets/atelier/${study.asset}-480.webp 480w, /assets/atelier/${study.asset}-960.webp 960w`}
+                  sizes="(min-width: 1024px) 52vw, 100vw" />
+                <span className="absolute start-3 top-[calc(4.5rem+env(safe-area-inset-top))] bg-date px-2 py-1 text-xs text-pearl">
+                  {locale === 'ar' ? 'تصوّر بالذكاء الاصطناعي' : 'AI visual study'}
+                </span>
+              </div>
+            )}
+            <button type="button" aria-pressed={studyOpen}
+              className={`absolute z-10 flex items-end justify-end p-3 focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-2 ${count === 1 ? 'inset-0' : 'bottom-0 end-0'}`}
+              onClick={() => setStudyOpen((open) => !open)}>
+              <span className="glass-action glass-action--smoke inline-flex min-h-11 items-center gap-2 bg-pearl px-4 text-sm text-date">
+              {studyOpen ? <ZoomOut aria-hidden="true" size={16} /> : <ZoomIn aria-hidden="true" size={16} />}
+              {studyOpen ? (locale === 'ar' ? 'عرض العباية كاملة' : 'Full garment') : localize(study.label, locale)}
+              </span>
+            </button>
+          </>
+        )}
 
         {count > 1 && (
           <>
@@ -164,7 +195,7 @@ export function ProductGallery({ locale, product }: ProductGalleryProps) {
             <button
               key={image.src}
               type="button"
-              className={`relative h-20 w-16 overflow-hidden border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper ${active === index ? 'border-date' : 'border-transparent hover:border-copper'}`}
+              className={`glass-thumb relative h-20 w-16 overflow-hidden border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper ${active === index ? 'border-date' : 'border-transparent hover:border-copper'}`}
               onClick={() => goTo(index)}
               aria-current={active === index || undefined}
               aria-label={fillTemplate(localize(galleryCopy.show, locale), { index: String(index + 1) })}

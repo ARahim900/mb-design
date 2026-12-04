@@ -405,182 +405,159 @@ summary::-webkit-details-marker {
 }
 
 
-/* Back-neck label scene. `--p` runs 0..1 while the stage is pinned. The garment rises and
-   sways; the logo mark flies a curved, spinning path and only locks at the back neck, where
-   the woven patch, a copper pulse, the stitching and the caption follow in turn. */
-.label-scene {
-  --p: 0;
-  --a: clamp(0, calc(var(--p) / 0.34), 1);
-  --ea: calc(1 - (1 - var(--a)) * (1 - var(--a)));
-  --c: clamp(0, calc((var(--p) - 0.66) / 0.1), 1);
-  --s: clamp(0, calc((var(--p) - 0.72) / 0.14), 1);
-  --d: clamp(0, calc((var(--p) - 0.84) / 0.13), 1);
-  --rise: 46svh;
-  height: 300svh;
+
+/* The cloth tilts into view. The woven patch settles against the seam during the first half of the scroll. */
+.label-scene { --p: 0; --settle: clamp(0, calc(var(--p) * 1.8), 1); height: 156svh; background: #30141e; color: #fff7ed; }
+.label-scene__pin { position: sticky; top: 0; height: 100svh; padding: max(4.5rem, env(safe-area-inset-top)) 6vw 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; justify-content: center; align-items: center; perspective: 1100px; }
+.label-scene__garment { position: relative; width: min(88vw, 55svh, 560px); aspect-ratio: 1; transform: rotateX(calc((1 - var(--settle)) * 8deg)); }
+.label-scene__patch { position: absolute; top: 42%; left: 33%; width: 34%; height: 15%; padding: 2%; background: #471624; border: 1px dashed #bb8879; box-shadow: 0 2px 4px #210c12; transform: translateY(calc((1 - var(--settle)) * -16%)); }
+@media (min-width: 800px), (orientation: landscape) {
+  .label-scene__pin { flex-direction: row; gap: 6vw; }
+  .label-scene__pin > div { max-width: 40%; }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 480px) {
+  .label-scene, .label-scene__pin { height: auto; }
+  .label-scene__pin { position: relative; }
+  .label-scene__garment, .label-scene__patch { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atelier-study-image { animation: study-enter 420ms ease-out both; }
+  @keyframes study-enter { from { transform: scale(1.035); opacity: .65; } to { transform: scale(1); opacity: 1; } }
 }
 
-.label-scene__copy {
-  opacity: calc(0.25 + var(--a) * 0.75);
-  transform: translateY(calc((1 - var(--a)) * 24px));
+/* A tinted underlay keeps the indicators legible across light and dark photographs. */
+.campaign-glass {
+  isolation: isolate;
+  padding: 2px;
+  color: #fff9f2;
+  border: 1px solid rgba(255, 244, 229, .46);
+  border-radius: 999px;
+  background: #49363d;
+  box-shadow: inset 0 1px 1px rgba(255, 250, 240, .35), inset 0 -1px 2px rgba(255, 240, 224, .12), 0 3px 12px rgba(23, 8, 16, .22);
 }
-
-.label-scene__stage {
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .campaign-glass {
+    background: linear-gradient(155deg, rgba(255, 240, 225, .16), transparent 46%), rgba(41, 23, 32, .58);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+}
+.campaign-glass__button {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  perspective: 1100px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
 }
-
-.label-scene__garment {
-  position: relative;
-  width: min(108%, 66svh, 680px);
-  aspect-ratio: 1;
-  direction: ltr;
-  transform-style: preserve-3d;
-  transform-origin: 50% 44%;
-  transform: translateY(calc((1 - var(--ea)) * 42%)) rotateX(calc((1 - var(--ea)) * 34deg))
-    scale(calc(0.86 + var(--ea) * 0.14 + var(--d) * 0.22));
-  transform: translateY(calc((1 - var(--ea)) * 42%)) rotateX(calc((1 - var(--ea)) * 34deg))
-    rotateZ(calc(sin(calc(var(--p) * 540deg)) * (1 - var(--c)) * 1.8deg))
-    scale(calc(0.86 + var(--ea) * 0.14 + var(--d) * 0.22));
+.campaign-glass__mark {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 249, 242, .82);
 }
-
-@media (min-width: 1024px) {
-  .label-scene__garment {
-    width: min(100%, 86svh, 760px);
-  }
+.campaign-glass__button[aria-pressed="true"] .campaign-glass__mark {
+  width: 23px;
+  background: #ffead4;
+  box-shadow: 0 1px 3px rgba(35, 17, 24, .35);
 }
-
-.label-scene__fabric {
+.campaign-glass__playback::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 42%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse 62% 64% at 50% 42%, #000 55%, transparent 100%);
+  inset: 5px;
+  z-index: -1;
+  border: 1px solid rgba(255, 247, 236, .4);
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(255, 248, 240, .22), rgba(255, 240, 226, .06));
 }
-
-.label-scene__seam-reveal {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--s));
+.campaign-glass__button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+@media (hover: hover) {
+  .campaign-glass__button:hover { background-color: rgba(255, 250, 242, .1); }
 }
-
-/* Patch, pulse and mark share one box on the neckline's lowest point (y 200 of 600). */
-.label-scene__label,
-.label-scene__pulse,
-.label-scene__mark {
-  position: absolute;
-  top: 37%;
-  left: 50%;
-  width: 40%;
-  aspect-ratio: 5 / 2;
-  margin-left: -20%;
+@media (prefers-reduced-motion: no-preference) {
+  .campaign-glass__mark { transition: width 220ms ease-out, background-color 220ms ease-out; }
+  .campaign-glass__button:active > * { transform: scale(.92); }
 }
-
-.label-scene__label {
-  background-color: #5c0d23;
-  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 3px);
-  border-radius: 2px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 236, 222, 0.14),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.3),
-    0 3px 6px rgba(8, 2, 5, 0.5);
-  opacity: var(--c);
-  transform: scale(calc(0.72 + var(--c) * 0.28));
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .campaign-glass { background: #38242e; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-
-.label-scene__pulse {
-  border: 1px solid #d6a078;
-  border-radius: 4px;
-  opacity: calc(var(--c) * (1 - var(--c)) * 3.6);
-  transform: scale(calc(1 + var(--c) * 0.8));
-}
-
-.label-scene__mark {
-  --q: clamp(0, calc((var(--p) - 0.08 - var(--lag)) / 0.58), 1);
-  --r: calc((1 - var(--q)) * (1 - var(--q)));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: clamp(0, calc(0.15 + var(--p) * 30), 1);
-  filter: drop-shadow(0 calc(var(--r) * 26px) calc(2px + var(--r) * 18px) rgba(8, 2, 5, 0.55));
-  transform: translate3d(0, calc(var(--r) * var(--rise) * -1), calc(var(--r) * 220px))
-    rotateY(calc(var(--r) * 360deg)) scale(calc(1 + var(--r) * 1.6));
-  transform: translate3d(calc(sin(calc(var(--q) * 300deg)) * var(--r) * 70%), calc(var(--r) * var(--rise) * -1), calc(var(--r) * 220px))
-    rotateY(calc(var(--r) * 360deg)) rotateZ(calc(var(--r) * -18deg)) scale(calc(1 + var(--r) * 1.6));
-}
-
-.label-scene__mark--echo {
-  opacity: calc(clamp(0, calc(0.15 + var(--p) * 30), 1) * (1 - var(--q)) * (0.42 - var(--lag) * 3));
-  filter: blur(1.5px);
-}
-
-.label-scene__stitch {
-  position: absolute;
-  top: 10%;
-  bottom: 10%;
-  width: 0;
-  border-left: 1.5px dashed rgba(214, 160, 120, 0.9);
-  transform: scaleY(var(--s));
-  transform-origin: top;
-}
-
-.label-scene__stitch--start {
-  left: 6%;
-}
-
-.label-scene__stitch--end {
-  right: 6%;
-}
-
-.label-scene__caption {
-  position: absolute;
-  top: calc(37% + 7.5%);
-  left: calc(50% + 21%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
-  opacity: var(--d);
-  transform: scale(calc(1 / (1 + var(--d) * 0.22)));
-  transform-origin: left center;
-}
-
-.label-scene__leader {
-  display: block;
-  width: clamp(24px, 6vw, 56px);
-  height: 1px;
-  background: #b8744d;
-  transform: scaleX(var(--d));
-  transform-origin: left;
-}
-
-@media (max-width: 1023.98px) {
-  .label-scene {
-    --rise: 20svh;
-    height: 260svh;
-  }
-
-  .label-scene__pin {
-    grid-template-rows: auto 1fr;
-  }
-
-  .label-scene__stage {
-    align-items: flex-start;
-    padding-top: 4svh;
+@media (forced-colors: active) {
+  .campaign-glass { background: Canvas; color: ButtonText; border-color: ButtonText; }
+  .campaign-glass__mark, .campaign-glass__button[aria-pressed="true"] .campaign-glass__mark {
+    forced-color-adjust: none; background: ButtonText;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .label-scene {
-    height: auto;
+/* Shared material for storefront actions. On photo cards it belongs to the
+   caption or play affordance, keeping the garment itself unobstructed. */
+.glass-action {
+  --surface: rgba(255, 248, 241, .78);
+  --solid: #f5e9e0;
+  --ink: #33212b;
+  --rim: rgba(112, 74, 69, .38);
+  --shine: rgba(255, 255, 255, .72);
+  color: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 999px;
+  background: linear-gradient(150deg, var(--shine), transparent 58%) var(--solid);
+  box-shadow: inset 0 1px 1px rgba(255, 253, 244, .45), inset 0 -1px 2px rgba(90, 58, 60, .15), 0 2px 5px rgba(42, 23, 33, .13);
+}
+.glass-action--smoke {
+  --surface: rgba(49, 28, 39, .65);
+  --solid: #49363e;
+  --ink: #fffaf4;
+  --rim: rgba(255, 246, 235, .58);
+  --shine: rgba(255, 242, 226, .16);
+}
+.glass-action--primary,
+.glass-action[aria-pressed="true"],
+.glass-action:has(input:checked) {
+  --surface: rgba(76, 24, 45, .92);
+  --solid: #4d1d30;
+  --ink: #fff9f2;
+  --rim: #956e78;
+  --shine: rgba(255, 229, 222, .16);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-action {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
+    backdrop-filter: blur(12px) saturate(1.15);
   }
-
-  .label-scene__pin {
-    position: relative;
-    height: auto;
-    min-height: 100svh;
+}
+.glass-action.hero-cta {
+  gap: 1.25rem;
+  padding-inline: 1.45rem .8rem;
+  padding-block: .45rem;
+}
+.glass-action.hero-cta svg {
+  box-sizing: content-box;
+  padding: .45rem;
+  border-radius: 50%;
+  background: rgba(255, 246, 239, .12);
+  border: 1px solid rgba(255, 245, 234, .36);
+}
+.glass-action.nav-pill { margin-inline: 0; padding-inline: .8rem; }
+.glass-card-caption { margin-top: .4rem; border-radius: 1rem; }
+.glass-thumb { border-radius: .8rem; border: 2px solid #beaaa1; }
+.glass-thumb[aria-current="true"] { border-color: #58223a; box-shadow: 0 0 0 2px #fff7ed; }
+@media (hover: hover) {
+  .glass-action:not(:disabled):hover, button:hover > .glass-card-caption {
+    color: var(--ink);
+    box-shadow: inset 0 1px 2px rgba(255, 250, 242, .8), 0 3px 9px rgba(50, 26, 37, .22);
   }
+}
+.glass-action:focus-visible, .glass-action:has(input:focus-visible) {
+  outline: 2px solid #fff9ef;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #50243a;
+}
+.glass-action:disabled { cursor: not-allowed; box-shadow: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-action { background: var(--solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  .glass-action, .glass-thumb { color: ButtonText; background: ButtonFace; border-color: ButtonText; box-shadow: none; }
+  .glass-action:focus-visible, .glass-action:has(input:focus-visible) { outline-color: Highlight; }
+  .glass-action[aria-pressed="true"], .glass-action:has(input:checked), .glass-thumb[aria-current="true"] { outline: 2px solid Highlight; }
 }

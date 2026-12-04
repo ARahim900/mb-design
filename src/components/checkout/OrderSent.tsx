@@ -31,20 +31,20 @@ export function OrderSent({ locale, whatsAppUrl, canClearBag, onClearBag, onClos
             href={whatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-11 items-center px-2 text-sm text-date underline decoration-copper underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+            className="glass-action mt-4 inline-flex min-h-11 items-center px-2 text-sm text-date underline decoration-copper underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
           >
             {localize(checkoutCopy.reopen, locale)}
             <span className="sr-only"> {localize(checkoutCopy.newTab, locale)}</span>
           </a>
         )}
         <div className="mt-8 flex flex-col gap-3 short:mt-5">
-          <button type="button" className="button-primary min-h-12 w-full px-6 py-3 shadow-button" onClick={onClose}>
+          <button type="button" className="glass-action glass-action--primary button-primary min-h-12 w-full px-6 py-3 shadow-button" onClick={onClose}>
             {localize(checkoutCopy.continueShopping, locale)}
           </button>
           {canClearBag && (
             <button
               type="button"
-              className="min-h-12 w-full border border-hair px-6 py-3 text-sm text-date transition-colors hover:border-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+              className="glass-action min-h-12 w-full border border-hair px-6 py-3 text-sm text-date transition-colors hover:border-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
               onClick={onClearBag}
             >
               {localize(checkoutCopy.clearBag, locale)}

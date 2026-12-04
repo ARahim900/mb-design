@@ -26,7 +26,7 @@ export function SendOrderBar({ locale, total, deliveryFee, whatsAppUrl, onSent }
             href={whatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="button-primary mt-4 min-h-14 w-full px-6 py-3 shadow-button short:mt-3 short:min-h-12"
+            className="glass-action glass-action--primary button-primary mt-4 min-h-14 w-full px-6 py-3 shadow-button short:mt-3 short:min-h-12"
             aria-describedby="send-order-hint"
             onClick={onSent}
           >
@@ -43,7 +43,7 @@ export function SendOrderBar({ locale, total, deliveryFee, whatsAppUrl, onSent }
             type="button"
             disabled
             aria-describedby="send-order-hint"
-            className="button-primary mt-4 min-h-14 w-full cursor-not-allowed px-6 py-3 opacity-60 hover:translate-y-0 hover:bg-date short:mt-3 short:min-h-12"
+            className="glass-action glass-action--primary button-primary mt-4 min-h-14 w-full cursor-not-allowed px-6 py-3 opacity-60 hover:translate-y-0 hover:bg-date short:mt-3 short:min-h-12"
           >
             {localize(copy.checkout.send, locale)}
           </button>

@@ -1,7 +1,9 @@
 import { ArrowUpRight, Play } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { LookbookPlayer } from './LookbookPlayer';
 import { brand } from '../data/brand';
 import { copy, localize, lookbook } from '../data/content';
-import type { Locale } from '../types';
+import type { Locale, LookbookLook } from '../types';
 import { ScrollReveal } from './ScrollReveal';
 
 interface LookbookProps {
@@ -9,6 +11,12 @@ interface LookbookProps {
 }
 
 export function Lookbook({ locale }: LookbookProps) {
+  const [playing, setPlaying] = useState<LookbookLook | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const closePlayer = () => {
+    setPlaying(null);
+    triggerRef.current?.focus({ preventScroll: true });
+  };
   const handle = brand.instagramHandle.replace(/^@/, '');
   const opensInstagram = localize(copy.lookbook.opensInstagram, locale);
 
@@ -29,7 +37,7 @@ export function Lookbook({ locale }: LookbookProps) {
           </div>
           {handle && (
             <a
-              className="inline-flex min-h-11 items-center gap-2 border-b border-copper pb-2 text-sm transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+              className="glass-action px-4 glass-action--smoke inline-flex min-h-11 items-center gap-2 border-b border-copper pb-2 text-sm transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
               href={`https://www.instagram.com/${handle}/`}
               target="_blank"
               rel="noopener noreferrer"
@@ -48,11 +56,14 @@ export function Lookbook({ locale }: LookbookProps) {
           {lookbook.map((look, index) => (
             <li key={look.id} className="w-[62vw] max-w-[300px] shrink-0 snap-start sm:w-[38vw] lg:w-auto lg:max-w-none">
               <ScrollReveal delayMs={index * 60} className="h-full">
-                <a
-                  className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
-                  href={`https://www.instagram.com/reel/${look.reel}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button type="button"
+                  className="group block w-full text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+                  aria-haspopup="dialog"
+                  aria-label={`${localize(copy.lookbook.watch, locale)} · ${localize(look.alt, locale)}`}
+                  onClick={(event) => {
+                    triggerRef.current = event.currentTarget;
+                    setPlaying(look);
+                  }}
                 >
                   <span className="relative block aspect-[9/16] overflow-hidden bg-ink">
                     <img
@@ -67,23 +78,23 @@ export function Lookbook({ locale }: LookbookProps) {
                       decoding="async"
                     />
                     <span
-                      className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-ink/45 text-pearl backdrop-blur-sm"
+                      className="glass-action glass-action--smoke absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-ink/45 text-pearl backdrop-blur-sm"
                       aria-hidden="true"
                     >
                       <Play size={14} strokeWidth={1.6} className="translate-x-px fill-current" />
                     </span>
                   </span>
-                  <span className="flex min-h-11 items-center justify-between gap-3 border-b border-pearl/20 py-3 text-sm text-pearl/85 transition-colors group-hover:text-copper">
+                  <span className="glass-action glass-action--smoke mt-2 px-4 flex min-h-11 items-center justify-between gap-3 border-b border-pearl/20 py-3 text-sm text-pearl/85 transition-colors group-hover:text-copper">
                     <span>{localize(copy.lookbook.watch, locale)}</span>
-                    <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.4} className="rtl:-scale-x-100" />
-                    <span className="sr-only">{opensInstagram}</span>
+                    <Play aria-hidden="true" size={14} strokeWidth={1.4} />
                   </span>
-                </a>
+                </button>
               </ScrollReveal>
             </li>
           ))}
         </ul>
       </div>
+      {playing && <LookbookPlayer look={playing} locale={locale} onClose={closePlayer} />}
     </section>
   );
 }

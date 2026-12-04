@@ -17,7 +17,7 @@ export const copy = {
   },
   hero: {
     title: { ar: 'ألوانٌ لها حضور', en: 'Colour, with presence' },
-    action: { ar: 'اكتشفي المجموعة الأولى', en: 'Discover the first collection' },
+    action: { ar: 'اكتشفي العبايات', en: 'Explore the abayas' },
     imageAlt: {
       ar: 'امرأة عمانية ترتدي عباية بلون الرمان مع تطريز نحاسي في فناء دافئ',
       en: 'Omani woman in a pomegranate abaya with copper embroidery in a warm courtyard',
@@ -46,6 +46,9 @@ export const copy = {
     },
     watch: { ar: 'شاهدي الفيديو', en: 'Watch the reel' },
     follow: { ar: 'تابعينا', en: 'Follow us' },
+    close: { ar: 'إغلاق الفيديو', en: 'Close video' },
+    playbackError: { ar: 'تعذّر تشغيل الفيديو.', en: 'This video could not be played.' },
+    retry: { ar: 'إعادة المحاولة', en: 'Try again' },
     opensInstagram: { ar: '(يفتح إنستغرام)', en: '(opens Instagram)' },
   },
   label: {
@@ -362,6 +365,7 @@ export const lookbook: readonly LookbookLook[] = [
   {
     id: 'look-01',
     reel: 'DdCtAKuI3Xa',
+    videoSrc: '/assets/lookbook/look-01.mp4',
     src: '/assets/lookbook/look-01.webp',
     srcSmall: '/assets/lookbook/look-01-360.webp',
     width: 640,
@@ -374,6 +378,7 @@ export const lookbook: readonly LookbookLook[] = [
   {
     id: 'look-02',
     reel: 'DXYu3eWDOqb',
+    videoSrc: '/assets/lookbook/look-02.mp4',
     src: '/assets/lookbook/look-02.webp',
     srcSmall: '/assets/lookbook/look-02-360.webp',
     width: 720,
@@ -383,6 +388,7 @@ export const lookbook: readonly LookbookLook[] = [
   {
     id: 'look-03',
     reel: 'DZM0Kf2IhZe',
+    videoSrc: '/assets/lookbook/look-03.mp4',
     src: '/assets/lookbook/look-03.webp',
     srcSmall: '/assets/lookbook/look-03-360.webp',
     width: 640,
@@ -395,6 +401,7 @@ export const lookbook: readonly LookbookLook[] = [
   {
     id: 'look-04',
     reel: 'C1ej3M4NLZr',
+    videoSrc: '/assets/lookbook/look-04.mp4',
     src: '/assets/lookbook/look-04.webp',
     srcSmall: '/assets/lookbook/look-04-360.webp',
     width: 720,
@@ -407,6 +414,7 @@ export const lookbook: readonly LookbookLook[] = [
   {
     id: 'look-05',
     reel: 'Dc8qjhSB0cV',
+    videoSrc: '/assets/lookbook/look-05.mp4',
     src: '/assets/lookbook/look-05.webp',
     srcSmall: '/assets/lookbook/look-05-360.webp',
     width: 640,
@@ -416,6 +424,7 @@ export const lookbook: readonly LookbookLook[] = [
   {
     id: 'look-06',
     reel: 'DXYt4ZZDGei',
+    videoSrc: '/assets/lookbook/look-06.mp4',
     src: '/assets/lookbook/look-06.webp',
     srcSmall: '/assets/lookbook/look-06-360.webp',
     width: 640,
@@ -447,7 +456,8 @@ export function formatNumber(value: number, locale: Locale): string {
 /** Arabic keeps "ر.ع." after the number; English leads with "OMR". */
 export function formatOmr(value: number, locale: Locale): string {
   const formatted = new Intl.NumberFormat(numberLocale[locale], {
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
   }).format(value);
 
   return locale === 'ar' ? `${formatted} ر.ع.` : `OMR ${formatted}`;
