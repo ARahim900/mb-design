@@ -42,7 +42,7 @@ export function LookbookPlayer({ look, locale, onClose }: LookbookPlayerProps) {
     >
       <header className="flex min-h-14 items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)]">
         <h2 id="lookbook-player-title" className="line-clamp-2 text-sm">{localize(look.alt, locale)}</h2>
-        <button type="button" className="glass-action glass-action--smoke flex h-11 w-11 shrink-0 items-center justify-center focus-visible:outline"
+        <button type="button" className="flex h-11 w-11 shrink-0 items-center justify-center focus-visible:outline"
           onClick={() => dialogRef.current?.close()} aria-label={localize(copy.lookbook.close, locale)}>
           <X size={21} aria-hidden="true" />
         </button>
@@ -55,7 +55,7 @@ export function LookbookPlayer({ look, locale, onClose }: LookbookPlayerProps) {
         {failed && (
           <div className="p-4">
             <p role="alert" className="text-sm">{localize(copy.lookbook.playbackError, locale)}</p>
-            <button type="button" onClick={retry} className="glass-action glass-action--smoke px-4 min-h-11 underline">{localize(copy.lookbook.retry, locale)}</button>
+            <button type="button" onClick={retry} className="px-4 min-h-11 underline">{localize(copy.lookbook.retry, locale)}</button>
           </div>
         )}
       </div>

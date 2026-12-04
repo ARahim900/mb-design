@@ -61,7 +61,7 @@ function deliveryDetails(locale: Locale, facts: readonly string[]): string {
 function DetailRow({ title, body }: DetailRowProps) {
   return (
     <details className="group border-t border-copper/45 py-4 last:border-b">
-      <summary className="glass-action px-4 flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper">
+      <summary className="px-4 flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper">
         <span>{title}</span>
         <ChevronDown aria-hidden="true" size={17} strokeWidth={1.3} className="transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
@@ -83,7 +83,7 @@ function OrderBar({ locale, status, sizeChosen, deliveryLine, onAdd }: OrderBarP
           </p>
         </div>
         {deliveryLine && <p className="mb-2 text-xs leading-5 text-shade">{deliveryLine}</p>}
-        <button type="button" className="glass-action glass-action--primary button-primary min-h-14 w-full px-6 py-3 shadow-button" onClick={onAdd}>
+        <button type="button" className="button-primary min-h-14 w-full px-6 py-3 shadow-button" onClick={onAdd}>
           {sizeChosen ? localize(copy.product.add, locale) : locale === 'ar' ? 'اختاري المقاس' : 'Choose size'}
         </button>
       </div>
@@ -207,7 +207,7 @@ export function ProductDialog({ locale, product, onClose, onAddToCart }: Product
         <>
           <button
             type="button"
-            className="glass-action absolute end-4 top-[calc(1rem+env(safe-area-inset-top))] z-30 flex h-11 w-11 items-center justify-center border border-copper/70 bg-pearl/95 text-date shadow-[0_8px_24px_rgba(28,20,23,0.18)] backdrop-blur-sm transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper sm:end-5 sm:top-5 short:right-auto short:left-5"
+            className="absolute end-4 top-[calc(1rem+env(safe-area-inset-top))] z-30 flex h-11 w-11 items-center justify-center border border-copper/70 bg-pearl/95 text-date shadow-[0_8px_24px_rgba(28,20,23,0.18)] backdrop-blur-sm transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper sm:end-5 sm:top-5 short:right-auto short:left-5"
             onClick={onClose}
             aria-label={localize(copy.product.close, locale)}
           >
@@ -264,7 +264,7 @@ export function ProductDialog({ locale, product, onClose, onAddToCart }: Product
                     <button
                       key={size}
                       type="button"
-                      className={`glass-action min-h-12 border text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper ${selectedSize === size ? 'border-date bg-date text-pearl' : 'border-hair bg-transparent text-ink hover:border-copper'}`}
+                      className={`min-h-12 rounded-lg text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper ${selectedSize === size ? 'bg-date text-pearl' : 'bg-sand text-ink hover:bg-hair'}`}
                       aria-pressed={selectedSize === size}
                       onClick={() => setSelectedSize(size)}
                     >
@@ -277,7 +277,7 @@ export function ProductDialog({ locale, product, onClose, onAddToCart }: Product
 
               <button
                 type="button"
-                className="glass-action mt-4 flex min-h-12 w-full items-center justify-between gap-4 border border-copper/55 bg-transparent px-4 text-sm text-date transition-colors hover:border-copper-deep hover:bg-sand/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
+                className="mt-4 flex min-h-12 w-full items-center justify-between gap-4 border border-copper/55 bg-transparent px-4 text-sm text-date transition-colors hover:border-copper-deep hover:bg-sand/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
                 aria-expanded={customFitEnabled}
                 onClick={handleCustomFitToggle}
               >

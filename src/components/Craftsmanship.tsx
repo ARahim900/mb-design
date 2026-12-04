@@ -21,7 +21,7 @@ export function Craftsmanship({ locale }: CraftsmanshipProps) {
           <p className="max-w-md text-base leading-8 text-pearl/80 sm:text-lg sm:leading-9">
             {localize(copy.craft.body, locale)}
           </p>
-          <a className="glass-action px-4 glass-action--smoke mt-8 inline-flex min-h-11 items-center gap-3 border-b border-copper pb-2 text-sm transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper" href="#story">
+          <a className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-copper pb-2 text-sm transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper" href="#story">
             {localize(copy.story.action, locale)}
             <DirectionArrow aria-hidden="true" size={17} strokeWidth={1.25} />
           </a>

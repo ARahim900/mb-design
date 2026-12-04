@@ -37,7 +37,7 @@ export function Lookbook({ locale }: LookbookProps) {
           </div>
           {handle && (
             <a
-              className="glass-action px-4 glass-action--smoke inline-flex min-h-11 items-center gap-2 border-b border-copper pb-2 text-sm transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+              className="inline-flex min-h-11 items-center gap-2 border-b border-copper pb-2 text-sm transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
               href={`https://www.instagram.com/${handle}/`}
               target="_blank"
               rel="noopener noreferrer"
@@ -77,14 +77,8 @@ export function Lookbook({ locale }: LookbookProps) {
                       loading="lazy"
                       decoding="async"
                     />
-                    <span
-                      className="glass-action glass-action--smoke absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-ink/45 text-pearl backdrop-blur-sm"
-                      aria-hidden="true"
-                    >
-                      <Play size={14} strokeWidth={1.6} className="translate-x-px fill-current" />
-                    </span>
                   </span>
-                  <span className="glass-action glass-action--smoke mt-2 px-4 flex min-h-11 items-center justify-between gap-3 border-b border-pearl/20 py-3 text-sm text-pearl/85 transition-colors group-hover:text-copper">
+                  <span className="mt-2 px-4 flex min-h-11 items-center justify-between gap-3 border-b border-pearl/20 py-3 text-sm text-pearl/85 transition-colors group-hover:text-copper">
                     <span>{localize(copy.lookbook.watch, locale)}</span>
                     <Play aria-hidden="true" size={14} strokeWidth={1.4} />
                   </span>

@@ -33,7 +33,7 @@ export function Story({ locale }: StoryProps) {
           <p className="max-w-md text-base leading-8 text-ink/75 sm:text-lg sm:leading-9">
             {localize(copy.story.body, locale)}
           </p>
-          <a className="glass-action px-4  mt-8 inline-flex min-h-11 items-center gap-3 border-b border-copper pb-2 text-sm text-date transition-colors hover:text-pomegranate focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper" href="#collection">
+          <a className="mt-8 inline-flex min-h-11 items-center gap-3 border-b border-copper pb-2 text-sm text-date transition-colors hover:text-pomegranate focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper" href="#collection">
             {localize(copy.collection.all, locale)}
             <DirectionArrow aria-hidden="true" size={17} strokeWidth={1.25} />
           </a>

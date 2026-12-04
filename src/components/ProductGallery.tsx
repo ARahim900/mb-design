@@ -16,7 +16,7 @@ interface GallerySlideProps {
 }
 
 const ARROW_CLASS =
-  'glass-action glass-action--smoke absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-copper/70 bg-pearl/95 text-date transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper disabled:pointer-events-none disabled:opacity-0 sm:flex';
+  'absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-copper/70 bg-pearl/95 text-date transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper disabled:pointer-events-none disabled:opacity-0 sm:flex';
 
 const atelierStudies = {
   joud: { asset: 'joud-cuff', label: { en: 'Inspect cuff', ar: 'تفاصيل الكمّ' }, alt: { en: 'AI study of copper embroidery on a jade cuff', ar: 'تصوّر بالذكاء الاصطناعي لتطريز نحاسي على كمّ بلون اليشم' } },
@@ -150,7 +150,7 @@ export function ProductGallery({ locale, product }: ProductGalleryProps) {
             <button type="button" aria-pressed={studyOpen}
               className={`absolute z-10 flex items-end justify-end p-3 focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-2 ${count === 1 ? 'inset-0' : 'bottom-0 end-0'}`}
               onClick={() => setStudyOpen((open) => !open)}>
-              <span className="glass-action glass-action--smoke inline-flex min-h-11 items-center gap-2 bg-pearl px-4 text-sm text-date">
+              <span className="inline-flex min-h-11 items-center gap-2 bg-pearl px-4 text-sm text-date">
               {studyOpen ? <ZoomOut aria-hidden="true" size={16} /> : <ZoomIn aria-hidden="true" size={16} />}
               {studyOpen ? (locale === 'ar' ? 'عرض العباية كاملة' : 'Full garment') : localize(study.label, locale)}
               </span>
@@ -195,7 +195,7 @@ export function ProductGallery({ locale, product }: ProductGalleryProps) {
             <button
               key={image.src}
               type="button"
-              className={`glass-thumb relative h-20 w-16 overflow-hidden border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper ${active === index ? 'border-date' : 'border-transparent hover:border-copper'}`}
+              className={`relative h-20 w-16 overflow-hidden border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper ${active === index ? 'border-date' : 'border-transparent hover:border-copper'}`}
               onClick={() => goTo(index)}
               aria-current={active === index || undefined}
               aria-label={fillTemplate(localize(galleryCopy.show, locale), { index: String(index + 1) })}

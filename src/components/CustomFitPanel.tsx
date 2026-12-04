@@ -202,7 +202,7 @@ export function CustomFitPanel({ locale, value, showErrors, onChange }: CustomFi
               {(['standard', 'relaxed'] as const).map((fit) => (
                 <label
                   key={fit}
-                  className={`glass-action flex min-h-11 cursor-pointer items-center justify-center border px-3 text-center text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-copper ${value.fit === fit ? 'border-date bg-date text-pearl' : 'border-hair bg-pearl text-date hover:border-copper'}`}
+                  className={`flex min-h-11 cursor-pointer items-center justify-center border px-3 text-center text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-copper ${value.fit === fit ? 'border-date bg-date text-pearl' : 'border-hair bg-pearl text-date hover:border-copper'}`}
                 >
                   <input
                     type="radio"

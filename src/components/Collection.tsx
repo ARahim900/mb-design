@@ -25,7 +25,7 @@ export function Collection({ locale, onProductOpen }: CollectionProps) {
                   className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.02]"
                   style={{ objectPosition: index === 0 ? '50% 12%' : product.imagePosition }} />
               </span>
-              <span className="glass-action glass-card-caption px-3 py-2 mt-2 flex flex-wrap items-baseline justify-between gap-x-2">
+              <span className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2">
                 <span id={`${product.id}-name`} className="font-display text-2xl sm:text-3xl">{localize(product.name, locale)}</span>
                 <span id={`${product.id}-price`} className="text-xs tabular-nums">{formatOmr(product.priceOmr, locale)}</span>
               </span>

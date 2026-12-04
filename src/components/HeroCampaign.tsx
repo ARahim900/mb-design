@@ -93,18 +93,18 @@ export function HeroCampaign({ locale }: { readonly locale: Locale }) {
         ))}
       </div>
       <div role="group" aria-label={locale === 'ar' ? 'صور الحملة' : 'Campaign photographs'}
-        className="campaign-glass absolute right-4 top-[calc(4.3rem+env(safe-area-inset-top))] z-10 flex items-center sm:top-[calc(5rem+env(safe-area-inset-top))] lg:top-[calc(6rem+env(safe-area-inset-top))]">
+        className="campaign-controls absolute right-4 top-[calc(4.3rem+env(safe-area-inset-top))] z-10 flex items-center sm:top-[calc(5rem+env(safe-area-inset-top))] lg:top-[calc(6rem+env(safe-area-inset-top))]">
         {scenes.map((scene, i) => (
           <button key={scene.file} type="button" aria-label={localize(scene.title, locale)} aria-pressed={i === shown}
             onClick={() => setRequested(i)}
-            className="campaign-glass__button">
-            <span aria-hidden="true" className="campaign-glass__mark" />
+            className="campaign-controls__button">
+            <span aria-hidden="true" className="campaign-controls__mark" />
           </button>
         ))}
         {!reduced && (
           <button type="button" aria-label={paused ? (locale === 'ar' ? 'استئناف عرض الصور' : 'Resume slideshow') : (locale === 'ar' ? 'إيقاف عرض الصور مؤقتاً' : 'Pause slideshow')}
             onClick={() => { if (!paused) setRequested(shown); setPaused(!paused); }}
-            className="campaign-glass__button campaign-glass__playback">
+            className="campaign-controls__button">
             {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
           </button>
         )}

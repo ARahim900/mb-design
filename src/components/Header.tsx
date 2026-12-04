@@ -63,7 +63,7 @@ export function Header({ locale, cartCount, onLocaleChange, onCartOpen }: Header
         <div className="flex items-center justify-self-start">
           <button
             type="button"
-            className="glass-action glass-action--smoke flex h-12 w-12 items-center justify-center focus-visible:outline md:hidden"
+            className="flex h-12 w-12 items-center justify-center focus-visible:outline md:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={localize(menuOpen ? copy.header.menuClose : copy.header.menuOpen, locale)}
@@ -73,9 +73,9 @@ export function Header({ locale, cartCount, onLocaleChange, onCartOpen }: Header
           </button>
 
           <nav className="hidden items-center gap-8 text-[13px] md:flex lg:gap-11" aria-label={navLabel}>
-            <a className="glass-action glass-action--smoke nav-pill nav-link hover:text-copper" href="#collection">{localize(copy.nav.collection, locale)}</a>
-            <a className="glass-action glass-action--smoke nav-pill nav-link hover:text-copper" href="#craft">{localize(copy.nav.craft, locale)}</a>
-            <a className="glass-action glass-action--smoke nav-pill nav-link hover:text-copper" href="#story">{localize(copy.nav.about, locale)}</a>
+            <a className="nav-link hover:text-copper" href="#collection">{localize(copy.nav.collection, locale)}</a>
+            <a className="nav-link hover:text-copper" href="#craft">{localize(copy.nav.craft, locale)}</a>
+            <a className="nav-link hover:text-copper" href="#story">{localize(copy.nav.about, locale)}</a>
           </nav>
         </div>
 
@@ -90,7 +90,7 @@ export function Header({ locale, cartCount, onLocaleChange, onCartOpen }: Header
         <div className="flex items-center justify-self-end gap-1 sm:gap-3">
           <button
             type="button"
-            className="glass-action glass-action--smoke h-11 min-w-11 px-2 text-[13px] tracking-[0.06em] text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+            className="h-11 min-w-11 px-2 text-[13px] tracking-[0.06em] text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
             onClick={() => onLocaleChange(alternateLocale)}
             aria-label={localize(copy.header.language, locale)}
             lang={alternateLocale}
@@ -99,7 +99,7 @@ export function Header({ locale, cartCount, onLocaleChange, onCartOpen }: Header
           </button>
           <button
             type="button"
-            className="glass-action glass-action--smoke relative flex h-11 w-11 items-center justify-center text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+            className="relative flex h-11 w-11 items-center justify-center text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
             onClick={onCartOpen}
             aria-label={cartCount > 0 ? `${bagLabel} (${cartCount})` : bagLabel}
           >
@@ -129,17 +129,14 @@ export function Header({ locale, cartCount, onLocaleChange, onCartOpen }: Header
             aria-label={navLabel}
           >
             <div className="flex flex-col gap-2 text-xl font-medium">
-              <a className="glass-action glass-action--smoke px-4 flex min-h-16 items-center justify-between gap-5 py-4 text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper" href="#collection" onClick={closeMenu}>
+              <a className="flex min-h-12 items-center px-4 py-2 text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper" href="#collection" onClick={closeMenu}>
                 <span>{localize(copy.nav.collection, locale)}</span>
-                <span aria-hidden="true" className="text-[10px] tracking-editorial text-copper">01</span>
               </a>
-              <a className="glass-action glass-action--smoke px-4 flex min-h-16 items-center justify-between gap-5 py-4 text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper" href="#craft" onClick={closeMenu}>
+              <a className="flex min-h-12 items-center px-4 py-2 text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper" href="#craft" onClick={closeMenu}>
                 <span>{localize(copy.nav.craft, locale)}</span>
-                <span aria-hidden="true" className="text-[10px] tracking-editorial text-copper">02</span>
               </a>
-              <a className="glass-action glass-action--smoke px-4 flex min-h-16 items-center justify-between gap-5 py-4 text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper" href="#story" onClick={closeMenu}>
+              <a className="flex min-h-12 items-center px-4 py-2 text-pearl transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper" href="#story" onClick={closeMenu}>
                 <span>{localize(copy.nav.about, locale)}</span>
-                <span aria-hidden="true" className="text-[10px] tracking-editorial text-copper">03</span>
               </a>
             </div>
           </nav>

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { HeroCampaign } from './HeroCampaign';
 import { useEffect } from 'react';
 import { copy, localize } from '../data/content';
@@ -35,20 +35,12 @@ export function Hero({ locale }: HeroProps) {
           <h1 className={`display-heading ${titleSize} leading-[0.98] text-pearl [text-shadow:0_3px_24px_rgba(28,20,23,0.42)] sm:text-[clamp(4.2rem,8vw,8.5rem)]`}>
             {localize(copy.hero.title, locale)}
           </h1>
-          <span className="my-5 block h-px w-16 bg-copper lg:my-8" aria-hidden="true" />
-          <a className="glass-action glass-action--smoke hero-cta group min-h-12 w-auto max-w-fit px-6 py-3.5 sm:w-auto sm:min-w-[240px]" href="#collection">
+          <a className="hero-cta group mt-7 min-h-12 lg:mt-10 w-auto max-w-fit px-6 py-3.5 sm:w-auto sm:min-w-[240px]" href="#collection">
             <span>{localize(copy.hero.action, locale)}</span>
             <DirectionArrow aria-hidden="true" size={18} strokeWidth={1.35} className="transition-transform duration-300 group-hover:-translate-x-1 rtl:group-hover:translate-x-1 motion-reduce:transition-none" />
           </a>
         </div>
 
-        <a
-          href="#collection"
-          className="glass-action glass-action--smoke absolute bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-1/2 hidden h-11 w-11 -translate-x-1/2 items-center justify-center text-copper transition-colors hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper sm:flex short:hidden"
-          aria-label={localize(copy.hero.action, locale)}
-        >
-          <ArrowDown aria-hidden="true" size={22} strokeWidth={1.2} />
-        </a>
       </div>
     </section>
   );
