@@ -23,7 +23,7 @@ export default {
         hair: '#D9C5B4',
       },
       fontFamily: {
-        display: ['"Aref Ruqaa"', '"Bodoni Moda"', 'serif'],
+        display: ['Alexandria', '"Bodoni Moda"', 'serif'],
         body: ['"IBM Plex Sans Arabic"', 'Manrope', 'sans-serif'],
         latin: ['"Bodoni Moda"', 'serif'],
       },
