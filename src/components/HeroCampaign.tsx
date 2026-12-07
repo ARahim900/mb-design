@@ -1,6 +1,7 @@
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { copy, localize } from '../data/content';
+import { leavingProgress, useScrollProgress } from '../hooks/useScrollProgress';
 import type { Locale } from '../types';
 
 const scenes = [
@@ -27,6 +28,7 @@ export function HeroCampaign({ locale }: { readonly locale: Locale }) {
   const [visible, setVisible] = useState(false);
   const [tabActive, setTabActive] = useState(!document.hidden);
   const [reduced, setReduced] = useState(() => window.matchMedia(motionQuery).matches);
+  useScrollProgress(layerRef, leavingProgress);
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -83,7 +85,8 @@ export function HeroCampaign({ locale }: { readonly locale: Locale }) {
 
   return (
     <>
-      <div ref={layerRef} className="absolute inset-x-0 bottom-0 overflow-hidden h-[calc(100%-3.5rem-env(safe-area-inset-top))] sm:h-[calc(100%-4rem-env(safe-area-inset-top))]">
+      <div ref={layerRef} className="scroll-zoom scroll-zoom--hero absolute inset-x-0 bottom-0 h-[calc(100%-3.5rem-env(safe-area-inset-top))] sm:h-[calc(100%-4rem-env(safe-area-inset-top))]">
+        <div className="scroll-zoom__layer">
         {scenes.map((scene, i) => (i === 0 || i === requested || ready.includes(i)) && (
           <img key={scene.file} src={`/assets/collection-v2/${scene.file}.webp`}
             alt={i === shown ? localize(scene.alt, locale) : ''} aria-hidden={i !== shown}
@@ -91,6 +94,7 @@ export function HeroCampaign({ locale }: { readonly locale: Locale }) {
             onError={() => { if (i === requested && i !== shown) setRequested(shown); }}
             className={`absolute inset-0 h-full w-full object-cover motion-safe:transition-opacity motion-safe:duration-700 ${scene.crop} ${i === shown ? 'opacity-100' : 'opacity-0'}`} />
         ))}
+        </div>
       </div>
       <div role="group" aria-label={locale === 'ar' ? 'صور الحملة' : 'Campaign photographs'}
         className="campaign-controls absolute right-4 top-[calc(4.3rem+env(safe-area-inset-top))] z-10 flex items-center sm:top-[calc(5rem+env(safe-area-inset-top))] lg:top-[calc(6rem+env(safe-area-inset-top))]">

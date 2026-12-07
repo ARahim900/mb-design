@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { copy, localize } from '../data/content';
 import type { Locale } from '../types';
 import { ScrollReveal } from './ScrollReveal';
+import { ScrollZoom } from './ScrollZoom';
 
 interface StoryProps {
   readonly locale: Locale;
@@ -13,13 +14,15 @@ export function Story({ locale }: StoryProps) {
   return (
     <section id="story" className="scroll-mt-8 bg-sand lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:[direction:ltr]">
       <ScrollReveal className="aspect-[4/3] overflow-hidden lg:aspect-auto lg:min-h-[650px]">
-        <img
-          src="/assets/collection-v2/story-cinnamon.webp"
-          alt={localize(copy.story.imageAlt, locale)}
-          className="h-full w-full object-cover object-[36%_center] lg:object-center"
-          loading="lazy"
-          decoding="async"
-        />
+        <ScrollZoom className="h-full">
+          <img
+            src="/assets/collection-v2/story-cinnamon.webp"
+            alt={localize(copy.story.imageAlt, locale)}
+            className="h-full w-full object-cover object-[36%_center] lg:object-center"
+            loading="lazy"
+            decoding="async"
+          />
+        </ScrollZoom>
       </ScrollReveal>
       <div className="flex items-center px-safe py-16 [--gutter:1.5rem] sm:py-20 sm:[--gutter:2.5rem] lg:py-24 lg:[--gutter:3.5rem] xl:[--gutter:5rem]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
         <ScrollReveal className="mx-auto max-w-lg" delayMs={80}>
