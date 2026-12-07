@@ -50,6 +50,10 @@ export const copy = {
     playbackError: { ar: 'تعذّر تشغيل الفيديو.', en: 'This video could not be played.' },
     retry: { ar: 'إعادة المحاولة', en: 'Try again' },
     opensInstagram: { ar: '(يفتح إنستغرام)', en: '(opens Instagram)' },
+    previous: { ar: 'الفيديو السابق', en: 'Previous reel' },
+    next: { ar: 'الفيديو التالي', en: 'Next reel' },
+    openReel: { ar: 'افتحي هذا الفيديو على إنستغرام', en: 'Open this reel on Instagram' },
+    moreReels: { ar: 'المزيد من الفيديوهات على إنستغرام', en: 'More reels on Instagram' },
   },
   label: {
     title: { ar: 'توقيعنا عند الياقة', en: 'Our signature, at the back neck' },
