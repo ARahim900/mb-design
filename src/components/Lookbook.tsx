@@ -1,5 +1,6 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { brand } from '../data/brand';
 import { copy, localize, lookbook } from '../data/content';
 import type { Locale } from '../types';
@@ -21,6 +22,8 @@ const MAX_DISTANCE = 2.5;
  */
 export function Lookbook({ locale }: LookbookProps) {
   const railRef = useRef<HTMLUListElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const activeRef = useRef(START_INDEX);
   const [active, setActive] = useState(START_INDEX);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -34,13 +37,25 @@ export function Lookbook({ locale }: LookbookProps) {
   const activeLook = lookbook[active];
 
   const stop = useCallback(() => {
+    // Focus goes back to the cover it came from, so it is not dropped when the video is removed.
+    const card = railRef.current?.querySelector('[data-playing]');
+    const cover = card?.querySelector<HTMLButtonElement>('.look-card__cover');
+    if (card?.contains(document.activeElement)) cover?.focus({ preventScroll: true });
     setPlaying(null);
     setFailed(false);
   }, []);
 
-  const play = (id: string) => {
-    setFailed(false);
-    setPlaying(id);
+  // The video is mounted and started inside the tap itself; a phone only allows sound then.
+  const start = (id: string) => {
+    flushSync(() => {
+      setFailed(false);
+      setPlaying(id);
+      setAttempt((count) => count + 1);
+    });
+    closeRef.current?.focus({ preventScroll: true });
+    videoRef.current?.play().catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setFailed(true);
+    });
   };
 
   const centre = useCallback((index: number, smooth: boolean) => {
@@ -69,22 +84,22 @@ export function Lookbook({ locale }: LookbookProps) {
       frame = 0;
       const railBox = rail.getBoundingClientRect();
       const middle = railBox.left + railBox.width / 2;
-      let nearest = 0;
-      let nearestDistance = Number.POSITIVE_INFINITY;
-
-      Array.from(rail.children).forEach((card, index) => {
-        if (!(card instanceof HTMLElement)) return;
+      const cards = Array.from(rail.children).filter((card): card is HTMLElement => card instanceof HTMLElement);
+      // Every box is read before any style is written, so a frame costs one layout, not one per card.
+      const offsets = cards.map((card) => {
         const box = card.getBoundingClientRect();
-        const step = card.offsetWidth * 0.78;
-        const raw = step > 0 ? (box.left + box.width / 2 - middle) / step : 0;
+        const step = box.width * 0.78;
+        return step > 0 ? (box.left + box.width / 2 - middle) / step : 0;
+      });
+      let nearest = 0;
+
+      cards.forEach((card, index) => {
+        const raw = offsets[index] ?? 0;
         const distance = Math.max(-MAX_DISTANCE, Math.min(MAX_DISTANCE, raw));
         card.style.setProperty('--d', distance.toFixed(3));
         card.style.setProperty('--a', Math.abs(distance).toFixed(3));
         card.style.zIndex = String(9 - Math.round(Math.abs(distance) * 2));
-        if (Math.abs(raw) < nearestDistance) {
-          nearestDistance = Math.abs(raw);
-          nearest = index;
-        }
+        if (Math.abs(raw) < Math.abs(offsets[nearest] ?? 0)) nearest = index;
       });
       activeRef.current = nearest;
       setActive(nearest);
@@ -113,9 +128,14 @@ export function Lookbook({ locale }: LookbookProps) {
   useEffect(() => {
     const rail = railRef.current;
     if (!playing || !rail) return;
+    // Only a gallery that has been mostly on screen can leave it: a reel started while the
+    // gallery is half in view is not stopped at once, and fullscreen does not count as leaving.
+    let seen = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry && entry.intersectionRatio < 0.5) stop();
+        if (!entry || document.fullscreenElement) return;
+        if (entry.intersectionRatio >= 0.5) seen = true;
+        else if (seen) stop();
       },
       { threshold: [0, 0.5] },
     );
@@ -177,11 +197,11 @@ export function Lookbook({ locale }: LookbookProps) {
                 <div className="look-card__body">
                 <button
                   type="button"
-                  className="group block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-copper"
+                  className="look-card__cover block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-copper"
                   aria-current={isActive ? 'true' : undefined}
                   aria-label={isActive ? `${localize(copy.lookbook.watch, locale)} · ${localize(look.alt, locale)}` : localize(look.alt, locale)}
                   tabIndex={isPlaying ? -1 : 0}
-                  onClick={() => (isActive ? play(look.id) : centre(index, true))}
+                  onClick={() => (isActive ? start(look.id) : centre(index, true))}
                 >
                   <img
                     src={look.src}
@@ -203,9 +223,9 @@ export function Lookbook({ locale }: LookbookProps) {
                   <>
                     <video
                       key={attempt}
+                      ref={videoRef}
                       controls
                       playsInline
-                      autoPlay
                       preload="auto"
                       poster={look.src}
                       src={look.videoSrc}
@@ -215,6 +235,7 @@ export function Lookbook({ locale }: LookbookProps) {
                       onError={() => setFailed(true)}
                     />
                     <button
+                      ref={closeRef}
                       type="button"
                       className="absolute end-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-ink/70 text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
                       aria-label={localize(copy.lookbook.close, locale)}
@@ -225,7 +246,7 @@ export function Lookbook({ locale }: LookbookProps) {
                     {failed && (
                       <div className="absolute inset-x-0 bottom-0 bg-ink/90 p-4 text-sm">
                         <p role="alert">{localize(copy.lookbook.playbackError, locale)}</p>
-                        <button type="button" className="min-h-11 underline" onClick={() => { setFailed(false); setAttempt((count) => count + 1); }}>
+                        <button type="button" className="min-h-11 underline" onClick={() => start(look.id)}>
                           {localize(copy.lookbook.retry, locale)}
                         </button>
                       </div>

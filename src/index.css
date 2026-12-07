@@ -587,6 +587,7 @@ summary::-webkit-details-marker {
 .look-card__body {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   overflow: hidden;
   border-radius: 1.5rem;
   background: #1c1417;
