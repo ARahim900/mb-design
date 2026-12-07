@@ -550,3 +550,117 @@ summary::-webkit-details-marker {
   .scroll-zoom > img,
   .scroll-zoom--hero > .scroll-zoom__layer { transform: none; transition: none; }
 }
+
+/* Lookbook gallery: a native scroll rail whose cards fan around the centre. `--d` (signed) and
+   `--a` (absolute) are each card's distance from the centre in card steps, written by Lookbook. */
+.look-gallery {
+  --card-w: clamp(190px, 58vw, 270px);
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 2rem 2.5rem;
+  padding-inline: calc(50% - var(--card-w) / 2);
+}
+.look-gallery::-webkit-scrollbar { display: none; }
+
+/* Lets the fan run to the screen edge through the section gutter, never into a notch inset. */
+.look-bleed {
+  margin-left: calc(-1 * max(var(--gutter, 0px) - env(safe-area-inset-left), 0px));
+  margin-right: calc(-1 * max(var(--gutter, 0px) - env(safe-area-inset-right), 0px));
+}
+
+.look-card {
+  --d: 0;
+  --a: 0;
+  position: relative;
+  flex: none;
+  width: var(--card-w);
+  aspect-ratio: 9 / 16;
+  margin-inline: calc(var(--card-w) * -0.11);
+  scroll-snap-align: center;
+}
+.look-card:first-child { margin-inline-start: 0; }
+.look-card:last-child { margin-inline-end: 0; }
+
+.look-card__body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: #1c1417;
+  box-shadow: 0 24px 56px rgba(13, 7, 9, 0.5);
+  transform: perspective(1200px) rotateY(calc(var(--d) * -11deg)) scale(calc(1 - var(--a) * 0.14));
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Covers recede into the plum as they leave the centre. */
+.look-card__body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #27131d;
+  opacity: calc(var(--a) * 0.42);
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
+}
+
+.look-card__play {
+  position: absolute;
+  inset-block-end: 1rem;
+  inset-inline-start: 50%;
+  display: flex;
+  height: 3.25rem;
+  width: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(255, 249, 242, 0.92);
+  color: #27131d;
+  opacity: calc(1 - var(--a) * 2.5);
+  transform: translateX(-50%);
+  transition: opacity 300ms ease-out;
+}
+[dir='rtl'] .look-card__play { transform: translateX(50%); }
+
+/* Spotlight: the page dims behind the reel that is playing. */
+.look-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #0d0709;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+.look-dim[data-on] { opacity: 0.86; pointer-events: auto; }
+.look-card[data-playing] { z-index: 30 !important; }
+.look-card[data-playing] .look-card__body { transform: scale(1.04); }
+.look-card[data-playing] .look-card__body::after { opacity: 0; }
+
+.look-nav {
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 249, 242, 0.25);
+  color: #fff9f2;
+  transition: background-color 200ms ease, opacity 200ms ease;
+}
+.look-nav:hover:not(:disabled) { background: rgba(255, 249, 242, 0.12); }
+.look-nav:disabled { opacity: 0.3; }
+.look-nav:focus-visible { outline: 2px solid #b8744d; outline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  .look-gallery { --card-w: 320px; }
+}
+@media (max-width: 1023.98px) and (max-height: 500px) {
+  .look-gallery { --card-w: clamp(120px, 34svh, 190px); padding-block: 1rem 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .look-card__body, .look-card__body::after, .look-card__play, .look-dim { transition: none; }
+}

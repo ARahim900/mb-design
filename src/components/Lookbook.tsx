@@ -1,33 +1,150 @@
-import { ArrowUpRight, Play } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { LookbookPlayer } from './LookbookPlayer';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { brand } from '../data/brand';
 import { copy, localize, lookbook } from '../data/content';
-import type { Locale, LookbookLook } from '../types';
+import type { Locale } from '../types';
 import { ScrollReveal } from './ScrollReveal';
 
 interface LookbookProps {
   readonly locale: Locale;
 }
 
+// The gallery opens on a middle reel, so covers fan out on both sides of it.
+const START_INDEX = Math.min(2, lookbook.length - 1);
+const MAX_DISTANCE = 2.5;
+
+/**
+ * A fanned gallery of reel covers. The rail scrolls natively (swipe, trackpad, keyboard); each
+ * card reads its distance from the centre as `--d` / `--a` and its body tilts and recedes with
+ * it. Only the body is transformed: the list item is the snap target and has to stay put. The
+ * centre reel plays in place, with the rest of the page dimmed until it ends or is left.
+ */
 export function Lookbook({ locale }: LookbookProps) {
-  const [playing, setPlaying] = useState<LookbookLook | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const closePlayer = () => {
-    setPlaying(null);
-    triggerRef.current?.focus({ preventScroll: true });
-  };
+  const railRef = useRef<HTMLUListElement>(null);
+  const activeRef = useRef(START_INDEX);
+  const [active, setActive] = useState(START_INDEX);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   const handle = brand.instagramHandle.replace(/^@/, '');
   const opensInstagram = localize(copy.lookbook.opensInstagram, locale);
+  const PreviousIcon = locale === 'ar' ? ChevronRight : ChevronLeft;
+  const NextIcon = locale === 'ar' ? ChevronLeft : ChevronRight;
+  const activeLook = lookbook[active];
+
+  const stop = useCallback(() => {
+    setPlaying(null);
+    setFailed(false);
+  }, []);
+
+  const play = (id: string) => {
+    setFailed(false);
+    setPlaying(id);
+  };
+
+  const centre = useCallback((index: number, smooth: boolean) => {
+    const rail = railRef.current;
+    const card = rail?.children[index];
+    if (!rail || !(card instanceof HTMLElement)) return;
+    const railBox = rail.getBoundingClientRect();
+    const cardBox = card.getBoundingClientRect();
+    const offset = cardBox.left + cardBox.width / 2 - (railBox.left + railBox.width / 2);
+    if (Math.abs(offset) < 1) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // An absolute target, not scrollBy: a relative scroll snaps onwards in its direction, so a
+    // sub-pixel correction would jump a whole card.
+    rail.scrollTo({ left: rail.scrollLeft + offset, behavior: smooth && !reduced ? 'smooth' : 'auto' });
+  }, []);
+
+  // Writes each card's distance from the centre once per frame while the rail moves. A language
+  // switch flips the rail's direction, so the reel that was in the centre is put back there
+  // before the browser reports the flipped scroll position.
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    let frame = 0;
+
+    const measure = () => {
+      frame = 0;
+      const railBox = rail.getBoundingClientRect();
+      const middle = railBox.left + railBox.width / 2;
+      let nearest = 0;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+
+      Array.from(rail.children).forEach((card, index) => {
+        if (!(card instanceof HTMLElement)) return;
+        const box = card.getBoundingClientRect();
+        const step = card.offsetWidth * 0.78;
+        const raw = step > 0 ? (box.left + box.width / 2 - middle) / step : 0;
+        const distance = Math.max(-MAX_DISTANCE, Math.min(MAX_DISTANCE, raw));
+        card.style.setProperty('--d', distance.toFixed(3));
+        card.style.setProperty('--a', Math.abs(distance).toFixed(3));
+        card.style.zIndex = String(9 - Math.round(Math.abs(distance) * 2));
+        if (Math.abs(raw) < nearestDistance) {
+          nearestDistance = Math.abs(raw);
+          nearest = index;
+        }
+      });
+      activeRef.current = nearest;
+      setActive(nearest);
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+
+    centre(activeRef.current, false);
+    measure();
+    rail.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      rail.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [centre, locale]);
+
+  // The spotlight ends when another reel takes the centre, the gallery leaves the screen, or Escape.
+  useEffect(() => {
+    if (playing && activeLook?.id !== playing) stop();
+  }, [playing, activeLook, stop]);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!playing || !rail) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry && entry.intersectionRatio < 0.5) stop();
+      },
+      { threshold: [0, 0.5] },
+    );
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') stop();
+    };
+    observer.observe(rail);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [playing, stop]);
 
   return (
     <section
       id="lookbook"
       aria-labelledby="lookbook-title"
-      className="scroll-mt-8 bg-date px-safe py-20 text-pearl [--gutter:1rem] sm:py-28 sm:[--gutter:1.5rem] lg:py-32 lg:[--gutter:2.5rem]"
+      className={`relative scroll-mt-8 bg-date px-safe py-20 text-pearl [--gutter:1rem] sm:py-28 sm:[--gutter:1.5rem] lg:py-32 lg:[--gutter:2.5rem] ${playing ? 'z-[60]' : ''}`}
     >
+      <div
+        className="look-dim"
+        data-on={playing ? '' : undefined}
+        aria-hidden="true"
+        onClick={stop}
+      />
+
       <div className="mx-auto max-w-[1500px]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-        <ScrollReveal className="mb-10 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
+        <ScrollReveal className="mb-6 flex flex-wrap items-end justify-between gap-6 sm:mb-8">
           <div className="max-w-xl">
             <h2 id="lookbook-title" className="display-heading text-[clamp(3.4rem,5vw,5.4rem)] leading-[1.05]">
               {localize(copy.lookbook.title, locale)}
@@ -50,45 +167,131 @@ export function Lookbook({ locale }: LookbookProps) {
           )}
         </ScrollReveal>
 
-        {/* Reel covers keep their native 9:16 frame so every look shows head to hem. A swipe
-            rail on phones and tablets; one six-across row from desktop up. */}
-        <ul className="collection-rail rail-bleed flex snap-x snap-mandatory gap-3 overflow-x-auto pb-6 sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
-          {lookbook.map((look, index) => (
-            <li key={look.id} className="w-[62vw] max-w-[300px] shrink-0 snap-start sm:w-[38vw] lg:w-auto lg:max-w-none">
-              <ScrollReveal delayMs={index * 60} className="h-full">
-                <button type="button"
-                  className="group block w-full text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
-                  aria-haspopup="dialog"
-                  aria-label={`${localize(copy.lookbook.watch, locale)} · ${localize(look.alt, locale)}`}
-                  onClick={(event) => {
-                    triggerRef.current = event.currentTarget;
-                    setPlaying(look);
-                  }}
+        <div className="look-bleed">
+        <ul ref={railRef} className="look-gallery">
+          {lookbook.map((look, index) => {
+            const isActive = index === active;
+            const isPlaying = look.id === playing;
+            return (
+              <li key={look.id} className="look-card" data-playing={isPlaying ? '' : undefined}>
+                <div className="look-card__body">
+                <button
+                  type="button"
+                  className="group block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-copper"
+                  aria-current={isActive ? 'true' : undefined}
+                  aria-label={isActive ? `${localize(copy.lookbook.watch, locale)} · ${localize(look.alt, locale)}` : localize(look.alt, locale)}
+                  tabIndex={isPlaying ? -1 : 0}
+                  onClick={() => (isActive ? play(look.id) : centre(index, true))}
                 >
-                  <span className="relative block aspect-[9/16] overflow-hidden bg-ink">
-                    <img
-                      src={look.src}
-                      srcSet={`${look.srcSmall} 360w, ${look.src} ${look.width}w`}
-                      sizes="(min-width: 1024px) 16vw, (min-width: 640px) 38vw, 62vw"
-                      width={look.width}
-                      height={look.height}
-                      alt={localize(look.alt, locale)}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-quiet group-hover:scale-[1.03] motion-reduce:transition-none"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </span>
-                  <span className="mt-2 px-4 flex min-h-11 items-center justify-between gap-3 border-b border-pearl/20 py-3 text-sm text-pearl/85 transition-colors group-hover:text-copper">
-                    <span>{localize(copy.lookbook.watch, locale)}</span>
-                    <Play aria-hidden="true" size={14} strokeWidth={1.4} />
+                  <img
+                    src={look.src}
+                    srcSet={`${look.srcSmall} 360w, ${look.src} ${look.width}w`}
+                    sizes="(min-width: 1024px) 320px, 58vw"
+                    width={look.width}
+                    height={look.height}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="look-card__play" aria-hidden="true">
+                    <Play size={20} strokeWidth={1.4} />
                   </span>
                 </button>
-              </ScrollReveal>
-            </li>
-          ))}
+
+                {isPlaying && (
+                  <>
+                    <video
+                      key={attempt}
+                      controls
+                      playsInline
+                      autoPlay
+                      preload="auto"
+                      poster={look.src}
+                      src={look.videoSrc}
+                      aria-label={localize(look.alt, locale)}
+                      className="absolute inset-0 h-full w-full bg-black object-cover"
+                      onEnded={stop}
+                      onError={() => setFailed(true)}
+                    />
+                    <button
+                      type="button"
+                      className="absolute end-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-ink/70 text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+                      aria-label={localize(copy.lookbook.close, locale)}
+                      onClick={stop}
+                    >
+                      <X size={20} aria-hidden="true" />
+                    </button>
+                    {failed && (
+                      <div className="absolute inset-x-0 bottom-0 bg-ink/90 p-4 text-sm">
+                        <p role="alert">{localize(copy.lookbook.playbackError, locale)}</p>
+                        <button type="button" className="min-h-11 underline" onClick={() => { setFailed(false); setAttempt((count) => count + 1); }}>
+                          {localize(copy.lookbook.retry, locale)}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
+        </div>
+
+        {activeLook && (
+          <div className="mx-auto flex max-w-md items-center gap-2 rounded-full border border-pearl/15 bg-pearl/[0.06] p-1.5">
+            <button
+              type="button"
+              className="look-nav"
+              aria-label={localize(copy.lookbook.previous, locale)}
+              disabled={active === 0}
+              onClick={() => centre(active - 1, true)}
+            >
+              <PreviousIcon size={20} strokeWidth={1.4} aria-hidden="true" />
+            </button>
+            <a
+              className="group flex min-h-11 min-w-0 flex-1 items-center gap-3 px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-copper"
+              href={`https://www.instagram.com/reel/${activeLook.reel}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="shrink-0 font-latin text-sm tabular-nums text-copper" dir="ltr">
+                {active + 1} / {lookbook.length}
+              </span>
+              <span className="line-clamp-2 flex-1 text-xs leading-5 text-pearl/85 transition-colors group-hover:text-copper" aria-live="polite">
+                {localize(activeLook.alt, locale)}
+              </span>
+              <ArrowUpRight aria-hidden="true" size={15} strokeWidth={1.4} className="shrink-0 text-pearl/70 rtl:-scale-x-100" />
+              <span className="sr-only">{localize(copy.lookbook.openReel, locale)} {opensInstagram}</span>
+            </a>
+            <button
+              type="button"
+              className="look-nav"
+              aria-label={localize(copy.lookbook.next, locale)}
+              disabled={active === lookbook.length - 1}
+              onClick={() => centre(active + 1, true)}
+            >
+              <NextIcon size={20} strokeWidth={1.4} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {handle && (
+          <p className="mt-8 text-center">
+            <a
+              className="inline-flex min-h-11 items-center gap-2 border-b border-copper pb-2 text-sm transition-colors hover:text-copper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
+              href={`https://www.instagram.com/${handle}/reels/`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {localize(copy.lookbook.moreReels, locale)}
+              <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.4} className="rtl:-scale-x-100" />
+              <span className="sr-only">{opensInstagram}</span>
+            </a>
+          </p>
+        )}
       </div>
-      {playing && <LookbookPlayer look={playing} locale={locale} onClose={closePlayer} />}
     </section>
   );
 }
