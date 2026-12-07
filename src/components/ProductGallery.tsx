@@ -19,8 +19,8 @@ const ARROW_CLASS =
   'absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-copper/70 bg-pearl/95 text-date transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper disabled:pointer-events-none disabled:opacity-0 sm:flex';
 
 const atelierStudies = {
-  joud: { asset: 'joud-cuff', label: { en: 'Inspect cuff', ar: 'تفاصيل الكمّ' }, alt: { en: 'AI study of copper embroidery on a jade cuff', ar: 'تصوّر بالذكاء الاصطناعي لتطريز نحاسي على كمّ بلون اليشم' } },
-  shams: { asset: 'shams-lining', label: { en: 'Reveal lining', ar: 'عرض البطانة' }, alt: { en: 'AI study of a saffron hem opening onto pomegranate lining', ar: 'تصوّر بالذكاء الاصطناعي لطرف عباية بلون الزعفران يكشف بطانة رمّانية' } },
+  joud: { asset: 'joud-cuff', label: { en: 'Inspect cuff', ar: 'تفاصيل الكمّ' }, alt: { en: 'Copper embroidery on a jade cuff', ar: 'تطريز نحاسي على كمّ بلون اليشم' } },
+  shams: { asset: 'shams-lining', label: { en: 'Reveal lining', ar: 'عرض البطانة' }, alt: { en: 'A saffron hem opening onto pomegranate lining', ar: 'طرف عباية بلون الزعفران يكشف بطانة رمّانية' } },
 } as const;
 
 function galleryImages(product: Product): readonly GalleryImage[] {
@@ -142,9 +142,6 @@ export function ProductGallery({ locale, product }: ProductGalleryProps) {
                   src={`/assets/atelier/${study.asset}-480.webp`}
                   srcSet={`/assets/atelier/${study.asset}-480.webp 480w, /assets/atelier/${study.asset}-960.webp 960w`}
                   sizes="(min-width: 1024px) 52vw, 100vw" />
-                <span className="absolute start-3 top-[calc(4.5rem+env(safe-area-inset-top))] bg-date px-2 py-1 text-xs text-pearl">
-                  {locale === 'ar' ? 'تصوّر بالذكاء الاصطناعي' : 'AI visual study'}
-                </span>
               </div>
             )}
             <button type="button" aria-pressed={studyOpen}

@@ -12,7 +12,6 @@ const joud = products.find((product) => product.id === 'joud');
 export function LabelScene({ locale }: { readonly locale: Locale }) {
   const sceneRef = useRef<HTMLElement>(null);
   useScrollProgress(sceneRef, pinnedProgress);
-  const aiStudy = localize(copy.label.aiStudy, locale);
 
   return (
     <section ref={sceneRef} id="signature" className="detail-scene" aria-labelledby="signature-title">
@@ -46,7 +45,6 @@ export function LabelScene({ locale }: { readonly locale: Locale }) {
             <img alt={localize(copy.label.cuffAlt, locale)} loading="lazy" decoding="async" width="960" height="1200"
               src="/assets/atelier/joud-cuff-480.webp" srcSet="/assets/atelier/joud-cuff-480.webp 480w, /assets/atelier/joud-cuff-960.webp 960w"
               sizes="(min-width: 800px) 40vw, 88vw" className="h-full w-full object-cover" />
-            <figcaption className="detail-scene__study">{aiStudy}</figcaption>
           </figure>
           <figure className="detail-scene__layer detail-scene__layer--3">
             <div className="detail-scene__collar">
@@ -55,7 +53,6 @@ export function LabelScene({ locale }: { readonly locale: Locale }) {
                 sizes="(min-width: 800px) 50vw, 110vw" className="h-full w-full object-cover" />
               <div className="detail-scene__patch"><img src="/brand/mb-design-logo-light.svg" alt="" className="h-full w-full object-contain" /></div>
             </div>
-            <figcaption className="detail-scene__study">{aiStudy}</figcaption>
           </figure>
         </div>
       </div>

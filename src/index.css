@@ -450,7 +450,6 @@ summary::-webkit-details-marker {
 .detail-scene__layer--3 { opacity: var(--fade23); }
 .detail-scene__collar { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%) perspective(1100px) rotateX(calc((1 - var(--settle3)) * 8deg)) scale(calc(1.08 - var(--settle3) * 0.08)); }
 .detail-scene__patch { position: absolute; top: 42%; left: 33%; width: 34%; height: 15%; padding: 2%; background: #471624; border: 1px dashed #bb8879; box-shadow: 0 2px 4px #210c12; opacity: calc(0.4 + var(--patch) * 0.6); transform: translateY(calc((1 - var(--patch)) * -16%)); transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 900ms ease-out; }
-.detail-scene__study { position: absolute; bottom: 0.5rem; inset-inline-start: 0.5rem; background: #27131d; padding: 0.25rem 0.5rem; font-size: 0.75rem; color: #fff9f2; }
 
 @media (min-width: 800px), (orientation: landscape) {
   .detail-scene__pin { flex-direction: row; gap: 6vw; }

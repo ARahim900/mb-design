@@ -61,10 +61,9 @@ export const copy = {
     sceneTitle: { ar: 'من قريب', en: 'Up close' },
     cuffTitle: { ar: 'عند الكمّ', en: 'At the cuff' },
     cuffAlt: {
-      ar: 'تصوّر بالذكاء الاصطناعي لتطريز نحاسي على كمّ بلون اليشم',
-      en: 'AI study of copper embroidery on a jade cuff',
+      ar: 'تطريز نحاسي على كمّ بلون اليشم',
+      en: 'Copper embroidery on a jade cuff',
     },
-    aiStudy: { ar: 'تصوّر بالذكاء الاصطناعي', en: 'AI visual study' },
     sceneAlt: {
       ar: 'رسم توضيحي لملصق MB Design مثبّت أسفل الياقة الخلفية للعباية',
       en: 'Illustration of the MB Design label stitched below the back collar of an abaya',
