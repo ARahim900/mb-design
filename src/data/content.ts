@@ -58,6 +58,13 @@ export const copy = {
       en: 'The MB Design label sits just below the back collar, a quiet signature close to the wearer.',
     },
     caption: { ar: 'الياقة الخلفية', en: 'Back neck' },
+    sceneTitle: { ar: 'من قريب', en: 'Up close' },
+    cuffTitle: { ar: 'عند الكمّ', en: 'At the cuff' },
+    cuffAlt: {
+      ar: 'تصوّر بالذكاء الاصطناعي لتطريز نحاسي على كمّ بلون اليشم',
+      en: 'AI study of copper embroidery on a jade cuff',
+    },
+    aiStudy: { ar: 'تصوّر بالذكاء الاصطناعي', en: 'AI visual study' },
     sceneAlt: {
       ar: 'رسم توضيحي لملصق MB Design مثبّت أسفل الياقة الخلفية للعباية',
       en: 'Illustration of the MB Design label stitched below the back collar of an abaya',
