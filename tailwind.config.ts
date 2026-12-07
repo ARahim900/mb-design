@@ -11,7 +11,7 @@ export default {
     extend: {
       colors: {
         ink: '#1C1417',
-        date: '#27131D',
+        date: '#4B1325',
         pomegranate: '#7B2142',
         jade: '#155C55',
         saffron: '#C78B37',
@@ -19,6 +19,7 @@ export default {
         'copper-deep': '#8E4F34',
         sand: '#F5E8D8',
         pearl: '#FFF9F2',
+        champagne: '#D8BDA3',
         shade: '#74645F',
         hair: '#D9C5B4',
       },

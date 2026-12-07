@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 import { type KeyboardEvent, type RefObject, useCallback, useRef, useState } from 'react';
 import { copy, fillTemplate, localize } from '../data/content';
 import type { GalleryImage, Locale, Product } from '../types';
+import { GalleryZoom } from './GalleryZoom';
 
 interface ProductGalleryProps {
   readonly locale: Locale;
@@ -105,6 +106,8 @@ export function ProductGallery({ locale, product }: ProductGalleryProps) {
   const { active, syncActive, goTo } = useActiveSlide(trackRef, count);
   const rtl = locale === 'ar';
   const galleryCopy = copy.product.gallery;
+  const currentImage = images[active] ?? images[0];
+  const activeStudy = studyOpen && active === 0 ? study : null;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -145,7 +148,7 @@ export function ProductGallery({ locale, product }: ProductGalleryProps) {
               </div>
             )}
             <button type="button" aria-pressed={studyOpen}
-              className={`absolute z-10 flex items-end justify-end p-3 focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-2 ${count === 1 ? 'inset-0' : 'bottom-0 end-0'}`}
+              className={`absolute z-10 flex items-end justify-end p-3 focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-2 bottom-0 end-0`}
               onClick={() => setStudyOpen((open) => !open)}>
               <span className="inline-flex min-h-11 items-center gap-2 bg-pearl px-4 text-sm text-date">
               {studyOpen ? <ZoomOut aria-hidden="true" size={16} /> : <ZoomIn aria-hidden="true" size={16} />}
@@ -153,6 +156,14 @@ export function ProductGallery({ locale, product }: ProductGalleryProps) {
               </span>
             </button>
           </>
+        )}
+
+        {currentImage && (
+          <GalleryZoom
+            locale={locale}
+            src={activeStudy ? `/assets/atelier/${activeStudy.asset}-960.webp` : currentImage.src}
+            alt={localize(activeStudy?.alt ?? currentImage.alt, locale)}
+          />
         )}
 
         {count > 1 && (

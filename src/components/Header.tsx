@@ -50,7 +50,7 @@ export function Header({ locale, cartCount, onLocaleChange, onCartOpen }: Header
   return (
     <header
       data-menu-open={menuOpen || undefined}
-      className="fixed bg-[#4c1425] inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] text-pearl"
+      className="fixed inset-x-0 top-0 z-40 bg-date pt-[env(safe-area-inset-top)] text-pearl"
     >
       <a
         href="#main"

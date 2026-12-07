@@ -3,17 +3,16 @@ import { type MouseEvent, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { brand } from '../data/brand';
 import { copy, fillTemplate, formatOmr, localize } from '../data/content';
+import { readStored, writeStored } from '../hooks/usePersistentState';
 import { useModalScrollLock } from '../hooks/useModalScrollLock';
 import type { CustomFit, Locale, Product } from '../types';
-import { CustomFitPanel, type CustomFitDraft, firstInvalidMeasurement, toCustomFit } from './CustomFitPanel';
+import {
+  CustomFitPanel, type CustomFitDraft, EMPTY_CUSTOM_FIT, decodeMeasurements, firstInvalidMeasurement, toCustomFit,
+} from './CustomFitPanel';
 import { ProductGallery } from './ProductGallery';
 import { SizeGuide, SizeGuideToggle, hasSizeGuide } from './SizeGuide';
 
-const EMPTY_CUSTOM_FIT: CustomFitDraft = {
-  lengthCm: '',
-  sleeveCm: '',
-  fit: 'standard',
-};
+const MEASUREMENTS_KEY = 'mb-design:measurements:v1';
 
 interface ProductDialogProps {
   readonly locale: Locale;
@@ -75,7 +74,7 @@ function DetailRow({ title, body }: DetailRowProps) {
 // the last accordion, and nothing opened above it can push it out of view.
 function OrderBar({ locale, status, sizeChosen, deliveryLine, onAdd }: OrderBarProps) {
   return (
-    <div className="sticky bottom-0 z-20 -mx-5 mt-auto border-t border-copper/45 bg-pearl/95 px-5 pb-[calc(0.9rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_rgba(39,19,29,0.12)] backdrop-blur-md sm:-mx-10 sm:px-10 sm:pb-[0.9rem] short:-mx-8 short:px-8 lg:-mx-12 lg:px-12 lg:pb-5 xl:-mx-16 xl:px-16">
+    <div className="sticky bottom-0 z-20 -mx-5 mt-auto border-t border-copper/45 bg-pearl px-5 pb-[calc(0.9rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_rgba(39,19,29,0.12)] sm:-mx-10 sm:px-10 sm:pb-[0.9rem] short:-mx-8 short:px-8 lg:-mx-12 lg:px-12 lg:pb-5 xl:-mx-16 xl:px-16">
       <div className="mx-auto w-full max-w-lg">
         <div className={sizeChosen ? "mb-2" : "sr-only"}>
           <p className={`min-w-0 text-xs ${sizeChosen ? 'text-shade' : 'text-copper-deep'}`} aria-live="polite">
@@ -102,6 +101,7 @@ export function ProductDialog({ locale, product, onClose, onAddToCart }: Product
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [customFitEnabled, setCustomFitEnabled] = useState(false);
   const [customFit, setCustomFit] = useState<CustomFitDraft>(EMPTY_CUSTOM_FIT);
+  const [savedMeasurements, setSavedMeasurements] = useState(() => decodeMeasurements(readStored(MEASUREMENTS_KEY)));
   const [showFitErrors, setShowFitErrors] = useState(false);
 
   useModalScrollLock(product !== null);
@@ -171,6 +171,12 @@ export function ProductDialog({ locale, product, onClose, onAddToCart }: Product
     requestAnimationFrame(() => customFitRef.current?.scrollIntoView({ block: 'nearest' }));
   };
 
+  const updateSavedMeasurements = (draft: CustomFitDraft | null) => {
+    if (!writeStored(MEASUREMENTS_KEY, draft)) return false;
+    setSavedMeasurements(draft);
+    return true;
+  };
+
   const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
     if (event.target === dialogRef.current) onClose();
   };
@@ -207,7 +213,7 @@ export function ProductDialog({ locale, product, onClose, onAddToCart }: Product
         <>
           <button
             type="button"
-            className="absolute end-4 top-[calc(1rem+env(safe-area-inset-top))] z-30 flex h-11 w-11 items-center justify-center border border-copper/70 bg-pearl/95 text-date shadow-[0_8px_24px_rgba(28,20,23,0.18)] backdrop-blur-sm transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper sm:end-5 sm:top-5 short:right-auto short:left-5"
+            className="absolute end-4 top-[calc(1rem+env(safe-area-inset-top))] z-30 flex h-11 w-11 items-center justify-center border border-copper/70 bg-pearl text-date shadow-[0_8px_24px_rgba(28,20,23,0.18)] transition-colors hover:bg-date hover:text-pearl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper sm:end-5 sm:top-5 short:right-auto short:left-5"
             onClick={onClose}
             aria-label={localize(copy.product.close, locale)}
           >
@@ -295,12 +301,20 @@ export function ProductDialog({ locale, product, onClose, onAddToCart }: Product
 
               {customFitEnabled && (
                 <div ref={customFitRef} className="mt-3 scroll-mt-6">
-                  <CustomFitPanel locale={locale} value={customFit} showErrors={showFitErrors} onChange={setCustomFit} />
+                  <CustomFitPanel
+                    locale={locale}
+                    value={customFit}
+                    showErrors={showFitErrors}
+                    onChange={setCustomFit}
+                    savedMeasurements={savedMeasurements}
+                    onSave={() => updateSavedMeasurements(customFit)}
+                    onClear={() => updateSavedMeasurements(null)}
+                  />
                 </div>
               )}
 
               <section className="mt-8" aria-labelledby="product-specifications">
-                <h3 id="product-specifications" className="text-xs font-medium uppercase tracking-[0.12em] text-copper-deep">
+                <h3 id="product-specifications" className="text-xs font-medium text-copper-deep">
                   {localize(copy.product.specifications, locale)}
                 </h3>
                 <dl className="mt-3 grid grid-cols-2 border-y border-copper/35">

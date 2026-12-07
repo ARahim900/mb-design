@@ -8,6 +8,12 @@ export interface CustomFitDraft {
   readonly fit: FitPreference;
 }
 
+export const EMPTY_CUSTOM_FIT: CustomFitDraft = {
+  lengthCm: '',
+  sleeveCm: '',
+  fit: 'standard',
+};
+
 export type MeasurementField = 'length' | 'sleeve';
 
 interface CustomFitPanelProps {
@@ -16,6 +22,9 @@ interface CustomFitPanelProps {
   /** Set after a failed Add to bag, so untouched fields with a bad value also show their error. */
   readonly showErrors: boolean;
   readonly onChange: (value: CustomFitDraft) => void;
+  readonly savedMeasurements: CustomFitDraft | null;
+  readonly onSave: () => boolean;
+  readonly onClear: () => boolean;
 }
 
 interface MeasurementGuideProps {
@@ -84,6 +93,19 @@ export function toCustomFit(draft: CustomFitDraft): CustomFit | undefined {
   };
 }
 
+export function decodeMeasurements(value: unknown): CustomFitDraft | null {
+  if (typeof value !== 'object' || value === null || !('lengthCm' in value)
+    || !('sleeveCm' in value) || !('fit' in value)) return null;
+
+  const { lengthCm, sleeveCm, fit } = value;
+  if (typeof lengthCm !== 'string' || typeof sleeveCm !== 'string'
+    || (fit !== 'standard' && fit !== 'relaxed')) return null;
+  if ([lengthCm, sleeveCm].some((measurement) => measurement !== normaliseDecimal(measurement))) return null;
+
+  const draft: CustomFitDraft = { lengthCm, sleeveCm, fit };
+  return firstInvalidMeasurement(draft) || !toCustomFit(draft) ? null : draft;
+}
+
 function MeasurementGuide({ kind }: MeasurementGuideProps) {
   return (
     <svg viewBox="0 0 76 100" className="h-24 w-[72px] text-date" aria-hidden="true">
@@ -131,9 +153,6 @@ function MeasurementInput({ locale, field, value, showError, onChange, onBlur }:
         <label htmlFor={inputId} className="text-sm text-date">
           {localize(field === 'length' ? customCopy.length : customCopy.sleeve, locale)}
         </label>
-        <p className="mt-1 text-xs leading-5 text-shade">
-          {localize(field === 'length' ? customCopy.lengthHelp : customCopy.sleeveHelp, locale)}
-        </p>
         <div
           className={`mt-3 flex max-w-[180px] items-stretch border bg-pearl ${invalid ? 'border-pomegranate' : 'border-hair focus-within:border-copper-deep'}`}
         >
@@ -164,10 +183,19 @@ function MeasurementInput({ locale, field, value, showError, onChange, onBlur }:
   );
 }
 
-export function CustomFitPanel({ locale, value, showErrors, onChange }: CustomFitPanelProps) {
+export function CustomFitPanel({
+  locale, value, showErrors, onChange, savedMeasurements, onSave, onClear,
+}: CustomFitPanelProps) {
   const fitName = useId();
+  const fitLabelId = useId();
   const [blurred, setBlurred] = useState<Readonly<Record<MeasurementField, boolean>>>({ length: false, sleeve: false });
   const customCopy = copy.product.customFit;
+  const [feedback, setFeedback] = useState<'none' | 'applied' | 'saved' | 'cleared' | 'error'>('none');
+  const canSave = Boolean(toCustomFit(value)) && !firstInvalidMeasurement(value);
+  const update = (draft: CustomFitDraft) => {
+    setFeedback('none');
+    onChange(draft);
+  };
 
   // A field is only judged once the customer has typed in it and moved on, so an empty panel or a
   // half-typed number never shows an error.
@@ -180,7 +208,18 @@ export function CustomFitPanel({ locale, value, showErrors, onChange }: CustomFi
       <h3 className="font-display text-2xl text-date">{localize(customCopy.title, locale)}</h3>
       <p className="mt-2 text-sm leading-6 text-shade">{localize(customCopy.intro, locale)}</p>
 
-      <div className="mt-5 divide-y divide-copper/30 border-y border-copper/30">
+      <details className="mt-4 text-sm text-date">
+        <summary className="flex min-h-11 cursor-pointer items-center underline underline-offset-4">
+          {localize(customCopy.guide, locale)}
+        </summary>
+        <ul className="space-y-2 pb-3 text-shade">
+          <li>{localize(customCopy.lengthHelp, locale)}</li>
+          <li>{localize(customCopy.sleeveHelp, locale)}</li>
+          <li>{localize(customCopy.bodyFitHelp, locale)}</li>
+        </ul>
+      </details>
+
+      <div className="mt-3 divide-y divide-copper/30 border-y border-copper/30">
         {(['length', 'sleeve'] as const).map((field) => (
           <MeasurementInput
             key={field}
@@ -188,16 +227,15 @@ export function CustomFitPanel({ locale, value, showErrors, onChange }: CustomFi
             field={field}
             value={value[MEASUREMENT_KEY[field]]}
             showError={showErrors || blurred[field]}
-            onChange={(next) => onChange({ ...value, [MEASUREMENT_KEY[field]]: next })}
+            onChange={(next) => update({ ...value, [MEASUREMENT_KEY[field]]: next })}
             onBlur={() => handleBlur(field)}
           />
         ))}
 
-        <fieldset className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-4 py-4">
+        <div role="group" aria-labelledby={fitLabelId} className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-4 py-4">
           <MeasurementGuide kind="fit" />
           <div className="min-w-0">
-            <legend className="text-sm text-date">{localize(customCopy.bodyFit, locale)}</legend>
-            <p className="mt-1 text-xs leading-5 text-shade">{localize(customCopy.bodyFitHelp, locale)}</p>
+            <p id={fitLabelId} className="text-sm text-date">{localize(customCopy.bodyFit, locale)}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {(['standard', 'relaxed'] as const).map((fit) => (
                 <label
@@ -209,7 +247,7 @@ export function CustomFitPanel({ locale, value, showErrors, onChange }: CustomFi
                     name={fitName}
                     value={fit}
                     checked={value.fit === fit}
-                    onChange={() => onChange({ ...value, fit })}
+                    onChange={() => update({ ...value, fit })}
                     className="sr-only"
                   />
                   {localize(customCopy[fit], locale)}
@@ -217,8 +255,29 @@ export function CustomFitPanel({ locale, value, showErrors, onChange }: CustomFi
               ))}
             </div>
           </div>
-        </fieldset>
+        </div>
       </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 text-sm">
+        <button type="button" disabled={!canSave} onClick={() => setFeedback(onSave() ? 'saved' : 'error')}
+          className="min-h-11 text-start text-date underline underline-offset-4 disabled:text-shade disabled:no-underline">
+          {localize(customCopy.save, locale)}
+        </button>
+        {savedMeasurements && (
+          <>
+            <button type="button" onClick={() => { update(savedMeasurements); setFeedback('applied'); }}
+              className="min-h-11 text-start text-date underline underline-offset-4">
+              {localize(customCopy.useSaved, locale)}
+            </button>
+            <button type="button" onClick={() => setFeedback(onClear() ? 'cleared' : 'error')}
+              className="min-h-11 text-start text-date underline underline-offset-4">
+              {localize(customCopy.clearSaved, locale)}
+            </button>
+          </>
+        )}
+      </div>
+      <p className="text-xs text-shade" role="status">
+        {feedback === 'none' ? '' : localize(customCopy.storageFeedback[feedback], locale)}
+      </p>
     </div>
   );
 }

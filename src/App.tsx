@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
+import { products } from './data/content';
 import { CartDrawer } from './components/CartDrawer';
 import {
   CART_STORAGE_KEY,
@@ -22,10 +23,17 @@ import { usePersistentState } from './hooks/usePersistentState';
 import type { CartLine, CustomFit, Locale, Product } from './types';
 
 const emptyCart: CartLine[] = [];
+const emptyFavourites: string[] = [];
+
+function decodeFavourites(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  return products.filter((product) => value.includes(product.id)).map((product) => product.id);
+}
 
 function App() {
   const [locale, setLocale] = usePersistentState<Locale>(LOCALE_STORAGE_KEY, 'ar', decodeLocale);
   const [cart, setCart] = usePersistentState<CartLine[]>(CART_STORAGE_KEY, emptyCart, decodeCart, encodeCart);
+  const [favourites, setFavourites] = usePersistentState('mb-design:wishlist:v1', emptyFavourites, decodeFavourites);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -35,6 +43,12 @@ function App() {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   }, [locale]);
+
+  // The initial fragment can be processed before the client-rendered sections exist.
+  useLayoutEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1));
+    section?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }, []);
 
   const cartCount = useMemo(
     () => cart.reduce((total, line) => total + line.quantity, 0),
@@ -79,6 +93,12 @@ function App() {
     );
   };
 
+  const handleFavouriteToggle = (productId: string) => {
+    setFavourites((current) => current.includes(productId)
+      ? current.filter((id) => id !== productId)
+      : [...current, productId]);
+  };
+
   const handleClearCart = () => setCart(emptyCart);
 
   return (
@@ -91,8 +111,13 @@ function App() {
       />
       <main id="main" tabIndex={-1}>
         <Hero locale={locale} />
-        <Collection locale={locale} onProductOpen={setSelectedProduct} />
-        <Lookbook locale={locale} />
+        <Collection
+          locale={locale}
+          favourites={favourites}
+          onFavouriteToggle={handleFavouriteToggle}
+          onProductOpen={setSelectedProduct}
+        />
+        <Lookbook locale={locale} onProductOpen={setSelectedProduct} />
         <Craftsmanship locale={locale} />
         <LabelScene locale={locale} />
         <Story locale={locale} />

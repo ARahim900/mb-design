@@ -2,7 +2,7 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from 'react';
 
 // Every storage access is guarded: Safari private mode, blocked site data and some in-app
 // browsers throw on the mere property access, and the page must still work without it.
-function readStored(key: string): unknown {
+export function readStored(key: string): unknown {
   try {
     const raw = window.localStorage.getItem(key);
     return raw === null ? null : (JSON.parse(raw) as unknown);
@@ -11,11 +11,12 @@ function readStored(key: string): unknown {
   }
 }
 
-function writeStored(key: string, value: unknown) {
+export function writeStored(key: string, value: unknown): boolean {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Storage full or unavailable: the value simply is not remembered.
+    return false;
   }
 }
 

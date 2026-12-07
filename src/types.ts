@@ -16,6 +16,7 @@ export interface LookbookLook {
   /** Shortcode of the original Instagram reel. */
   readonly reel: string;
   readonly videoSrc: string;
+  readonly productId?: string;
   readonly src: string;
   readonly srcSmall: string;
   readonly width: number;
