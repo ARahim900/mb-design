@@ -474,7 +474,7 @@ summary::-webkit-details-marker {
   --zoom-depth: 0.05;
   --zoom-drift: 2%;
   transform:
-    translate3d(calc((0.5 - var(--p)) * var(--zoom-drift) * var(--zoom-dir)), 0, 0)
+    translate3d(calc((var(--p) - 0.5) * var(--zoom-drift) * var(--zoom-dir)), 0, 0)
     scale(calc(var(--zoom-base) + var(--p) * var(--zoom-depth)));
   transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
 }
