@@ -461,3 +461,40 @@ summary::-webkit-details-marker {
     background: ButtonText;
   }
 }
+
+/* Slow scroll zoom. `--p` (0..1) is written by useScrollProgress as the frame crosses the
+   screen; the photograph pushes in and drifts a little toward the reading direction. The
+   long transition smooths the steps between scroll frames, so it glides rather than ticks. */
+:root { --zoom-dir: 1; }
+[dir='rtl'] { --zoom-dir: -1; }
+
+.scroll-zoom { --p: 0; display: block; overflow: hidden; }
+.scroll-zoom > img {
+  --zoom-base: 1.04;
+  --zoom-depth: 0.05;
+  --zoom-drift: 2%;
+  transform:
+    translate3d(calc((var(--p) - 0.5) * var(--zoom-drift) * var(--zoom-dir)), 0, 0)
+    scale(calc(var(--zoom-base) + var(--p) * var(--zoom-depth)));
+  transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The hero starts on screen, so it zooms only as it leaves; its own camera keeps moving inside. */
+.scroll-zoom--hero { --p: 0; }
+.scroll-zoom--hero > .scroll-zoom__layer {
+  position: absolute;
+  inset: 0;
+  transform: scale(calc(1 + var(--p) * 0.08));
+  transform-origin: 50% 35%;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+  .scroll-zoom > img { --zoom-base: 1.05; --zoom-depth: 0.08; --zoom-drift: 2.5%; }
+}
+
+/* Reduced motion, and a phone on its side where the frame is too short to travel. */
+@media (prefers-reduced-motion: reduce), (max-width: 1023.98px) and (max-height: 500px) {
+  .scroll-zoom > img,
+  .scroll-zoom--hero > .scroll-zoom__layer { transform: none; transition: none; }
+}

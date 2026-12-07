@@ -1,5 +1,6 @@
 import { copy, formatOmr, localize, products } from '../data/content';
 import type { Locale, Product } from '../types';
+import { ScrollZoom } from './ScrollZoom';
 
 interface CollectionProps {
   readonly locale: Locale;
@@ -20,11 +21,18 @@ export function Collection({ locale, onProductOpen }: CollectionProps) {
               aria-labelledby={`${product.id}-name ${product.id}-price`}
               onClick={() => onProductOpen(product)}
             >
-              <span className={`block overflow-hidden bg-sand ${index === 0 ? 'aspect-[5/4] sm:aspect-[3/2] lg:aspect-[4/5]' : 'aspect-[4/5]'}`}>
-                <img src={product.image} alt={localize(product.imageAlt, locale)} loading="lazy" decoding="async"
-                  className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.02]"
-                  style={{ objectPosition: index === 0 ? '50% 12%' : product.imagePosition }} />
-              </span>
+              {index === 0 ? (
+                <ScrollZoom as="span" className="aspect-[5/4] bg-sand sm:aspect-[3/2] lg:aspect-[4/5]">
+                  <img src={product.image} alt={localize(product.imageAlt, locale)} loading="lazy" decoding="async"
+                    className="h-full w-full object-cover" style={{ objectPosition: '50% 12%' }} />
+                </ScrollZoom>
+              ) : (
+                <span className="block aspect-[4/5] overflow-hidden bg-sand">
+                  <img src={product.image} alt={localize(product.imageAlt, locale)} loading="lazy" decoding="async"
+                    className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.02]"
+                    style={{ objectPosition: product.imagePosition }} />
+                </span>
+              )}
               <span className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2">
                 <span id={`${product.id}-name`} className="font-display text-2xl sm:text-3xl">{localize(product.name, locale)}</span>
                 <span id={`${product.id}-price`} className="text-xs tabular-nums">{formatOmr(product.priceOmr, locale)}</span>

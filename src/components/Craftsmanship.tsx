@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { copy, localize } from '../data/content';
 import type { Locale } from '../types';
 import { ScrollReveal } from './ScrollReveal';
+import { ScrollZoom } from './ScrollZoom';
 
 interface CraftsmanshipProps {
   readonly locale: Locale;
@@ -28,13 +29,15 @@ export function Craftsmanship({ locale }: CraftsmanshipProps) {
         </ScrollReveal>
       </div>
       <ScrollReveal className="aspect-[4/3] overflow-hidden bg-date lg:aspect-auto lg:min-h-[650px]" delayMs={80}>
-        <img
-          src="/assets/collection-v2/craft-embroidery.webp"
-          alt={localize(copy.craft.imageAlt, locale)}
-          className="h-full w-full object-cover object-center"
-          loading="lazy"
-          decoding="async"
-        />
+        <ScrollZoom className="h-full">
+          <img
+            src="/assets/collection-v2/craft-embroidery.webp"
+            alt={localize(copy.craft.imageAlt, locale)}
+            className="h-full w-full object-cover object-center"
+            loading="lazy"
+            decoding="async"
+          />
+        </ScrollZoom>
       </ScrollReveal>
     </section>
   );
