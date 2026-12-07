@@ -12,7 +12,7 @@ export function Hero({ locale }: HeroProps) {
   const DirectionArrow = locale === 'ar' ? ArrowLeft : ArrowRight;
   // English sets on three lines at the Arabic size and climbs over the embroidered sleeve, so
   // on phones it takes a smaller scale that keeps it to two lines under the hands.
-  const titleSize = locale === 'ar' ? 'text-[clamp(3.8rem,17vw,8.5rem)]' : 'text-[clamp(3rem,12.5vw,8.5rem)]';
+  const titleSize = locale === 'ar' ? 'text-[clamp(3.2rem,14vw,7.5rem)] leading-[1.12]' : 'text-[clamp(3rem,12.5vw,8.5rem)] leading-[0.98]';
   // On a phone on its side the model stands on the left. English already sets on the right;
   // Arabic would land on her too, so it moves to its own start side, the open wall.
   const landscapeSide = locale === 'ar' ? 'short:justify-self-start short:text-start' : '';
@@ -32,7 +32,7 @@ export function Hero({ locale }: HeroProps) {
           className={`mt-auto w-full max-w-[350px] justify-self-end text-end sm:max-w-[430px] ${landscapeSide} lg:col-start-2 lg:mb-10 lg:mt-0 lg:max-w-[560px] lg:self-center lg:justify-self-center`}
           dir={locale === 'ar' ? 'rtl' : 'ltr'}
         >
-          <h1 className={`display-heading ${titleSize} leading-[0.98] text-pearl [text-shadow:0_3px_24px_rgba(28,20,23,0.42)] sm:text-[clamp(4.2rem,8vw,8.5rem)]`}>
+          <h1 className={`display-heading ${titleSize} text-pearl [text-shadow:0_3px_24px_rgba(28,20,23,0.42)] sm:text-[clamp(4.2rem,8vw,8.5rem)]`}>
             {localize(copy.hero.title, locale)}
           </h1>
           <a className="hero-cta group mt-7 min-h-12 lg:mt-10 w-auto max-w-fit px-6 py-3.5 sm:w-auto sm:min-w-[240px]" href="#collection">

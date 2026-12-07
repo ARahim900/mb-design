@@ -1,5 +1,5 @@
-@import '@fontsource/aref-ruqaa/arabic-400.css';
-@import '@fontsource/aref-ruqaa/arabic-700.css';
+@import '@fontsource/alexandria/arabic-300.css';
+@import '@fontsource/alexandria/arabic-400.css';
 @import '@fontsource/bodoni-moda/latin-400.css';
 @import '@fontsource/bodoni-moda/latin-500.css';
 @import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
@@ -140,6 +140,13 @@
 
   .display-heading {
     @apply font-display font-normal tracking-[-0.025em];
+  }
+
+  /* Arabic headings: Alexandria Light. Arabic letters must join, so no tracking. */
+  :lang(ar) .font-display,
+  .font-display:lang(ar) {
+    font-weight: 300;
+    letter-spacing: 0;
   }
 }
 
