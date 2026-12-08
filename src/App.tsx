@@ -19,6 +19,7 @@ import { Lookbook } from './components/Lookbook';
 import { ProductDialog } from './components/ProductDialog';
 import { Services } from './components/Services';
 import { Story } from './components/Story';
+import { Sumo } from './components/Sumo';
 import { usePersistentState } from './hooks/usePersistentState';
 import type { CartLine, CustomFit, Locale, Product } from './types';
 
@@ -117,6 +118,7 @@ function App() {
           onFavouriteToggle={handleFavouriteToggle}
           onProductOpen={setSelectedProduct}
         />
+        <Sumo locale={locale} />
         <Lookbook locale={locale} onProductOpen={setSelectedProduct} />
         <Craftsmanship locale={locale} />
         <LabelScene locale={locale} />

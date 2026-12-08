@@ -923,3 +923,85 @@ summary::-webkit-details-marker {
   .showroom-backdrop { object-position: 12% center; }
   [dir='rtl'] .showroom-backdrop { object-position: 88% center; }
 }
+
+.collection-story[data-scroll-story]::after {
+  display: block;
+  height: var(--collection-travel, 0px);
+  content: '';
+}
+
+.collection-story[data-scroll-story] > .showroom {
+  --collection-pin-top: calc(56px + env(safe-area-inset-top));
+  position: sticky;
+  inset-block-start: var(--collection-pin-top);
+  padding-block: clamp(0.75rem, 2.8svh, 2rem);
+}
+
+.collection-story[data-scroll-story] #collection-title {
+  font-size: clamp(1.9rem, 4.8vw, 4.8rem);
+}
+
+.collection-story[data-scroll-story] .showroom-rail {
+  --story-width: min(82vw, 62rem);
+  --story-card-width: min(62.32vw, 40svh, 36rem);
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--story-card-width);
+  justify-content: start;
+  gap: clamp(1rem, 4vw, 3rem);
+  max-width: var(--story-width);
+  margin-block-start: clamp(1rem, 3svh, 2rem);
+  padding-inline: calc((var(--story-width) - var(--story-card-width)) / 2);
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+
+.collection-story[data-scroll-story] .showroom-controls { display: flex; }
+
+@media (min-width: 640px) {
+  .collection-story[data-scroll-story] > .showroom { --collection-pin-top: calc(64px + env(safe-area-inset-top)); }
+}
+
+@media (min-width: 1024px) {
+  .collection-story[data-scroll-story] > .showroom { --collection-pin-top: calc(72px + env(safe-area-inset-top)); }
+}
+
+.sumo-image {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 600 / 656;
+  background: #cc9d6b;
+}
+
+.sumo-image__colour {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image: url('/assets/sumo/colourways.webp');
+  background-size: 201.4% 201.4%;
+  transition: opacity 360ms ease 360ms;
+}
+
+.sumo-image__colour[data-selected] {
+  z-index: 1;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.sumo-swatch {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sumo-swatch:has(input:checked) { border-color: #fff9f2; }
+.sumo-swatch:has(input:focus-visible) { outline: 2px solid #fff9f2; outline-offset: 2px; }
+.sumo-swatch > span[aria-hidden] { width: 1.85rem; height: 1.85rem; border: 1px solid #fff9f2; border-radius: 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sumo-image__colour { transition: none; }
+}
